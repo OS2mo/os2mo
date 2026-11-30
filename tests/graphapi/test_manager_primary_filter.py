@@ -409,3 +409,81 @@ def test_manager_primary_survives_validity_extension(
             },
         }
     ]
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+def test_manager_is_primary(
+    graphapi_post: GraphAPIPost,
+    create_manager_raw: Callable[[dict[str, Any]], UUID],
+    create_org_unit: Callable[..., UUID],
+    primary_class: UUID,
+    non_primary_class: UUID,
+    person: UUID,
+) -> None:
+    """`is_primary` is only true for managers with a primary class."""
+    # Arrange
+    org_unit = create_org_unit("root")
+
+    create_manager_raw(
+        {
+            "user_key": "primary",
+            "manager_level": str(uuid4()),
+            "manager_type": str(uuid4()),
+            "responsibility": [],
+            "org_unit": str(org_unit),
+            "person": str(person),
+            "primary": str(primary_class),
+            "validity": {"from": "2024-01-01"},
+        }
+    )
+    create_manager_raw(
+        {
+            "user_key": "non-primary",
+            "manager_level": str(uuid4()),
+            "manager_type": str(uuid4()),
+            "responsibility": [],
+            "org_unit": str(org_unit),
+            "person": str(person),
+            "primary": str(non_primary_class),
+            "validity": {"from": "2024-01-01"},
+        }
+    )
+    create_manager_raw(
+        {
+            "user_key": "unset",
+            "manager_level": str(uuid4()),
+            "manager_type": str(uuid4()),
+            "responsibility": [],
+            "org_unit": str(org_unit),
+            "person": str(person),
+            "validity": {"from": "2024-01-01"},
+        }
+    )
+
+    # Act
+    response = graphapi_post(
+        """
+        query ReadManagers($org_unit: UUID!) {
+            managers(filter: {org_unit: {uuids: [$org_unit]}}) {
+                objects {
+                    current {
+                        user_key
+                        is_primary
+                    }
+                }
+            }
+        }
+        """,
+        {"org_unit": str(org_unit)},
+    )
+
+    # Assert
+    assert response.errors is None
+    assert response.data
+    objects = response.data["managers"]["objects"]
+    assert sorted(objects, key=lambda obj: obj["current"]["user_key"]) == [
+        {"current": {"user_key": "non-primary", "is_primary": False}},
+        {"current": {"user_key": "primary", "is_primary": True}},
+        {"current": {"user_key": "unset", "is_primary": False}},
+    ]
