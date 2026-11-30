@@ -12,6 +12,7 @@ from mora.graphapi.gmodels.mo import EmployeeRead
 from mora.graphapi.gmodels.mo import OrganisationUnitRead
 from mora.graphapi.gmodels.mo.details import EngagementRead
 from mora.graphapi.gmodels.mo.details import ManagerRead
+from mora.service.facet import is_class_uuid_primary
 
 from ..lazy import LazyClass
 from ..lazy import LazyEmployee
@@ -270,6 +271,21 @@ class Manager:
             """
         ),
     )
+
+    @strawberry.field(
+        description=dedent(
+            """
+            Whether this managerial position is the primary one.
+
+            True if the `primary` class has a `scope` of 3000 or higher, as with the
+            `primary` and `explicitly-primary` classes of the `primary_type` facet.
+            """
+        )
+    )
+    async def is_primary(self, root: ManagerRead) -> bool:
+        if not root.primary_uuid:
+            return False
+        return await is_class_uuid_primary(str(root.primary_uuid))
 
     @strawberry.field(
         description=dedent(
