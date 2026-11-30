@@ -9,7 +9,9 @@ directed `related_unit_create`, `related_unit_update` and
 
 from collections.abc import Callable
 from functools import partial
+from typing import Any
 from uuid import UUID
+from uuid import uuid4
 
 import pytest
 from fastapi.encoders import jsonable_encoder
@@ -153,6 +155,95 @@ async def test_update_related_units_integration_test(
 
 @pytest.mark.integration_test
 @pytest.mark.usefixtures("empty_db")
+def test_update_related_units_unknown_destination(
+    graphapi_post_v30: GraphAPIPost,
+    create_org_unit: Callable[..., UUID],
+) -> None:
+    """Updating related units with a non-existent destination is rejected."""
+
+    origin = create_org_unit("origin")
+
+    mutation = """
+        mutation UpdateRelatedUnits($input: RelatedUnitsUpdateInput!) {
+            related_units_update(input: $input) {
+                uuid
+            }
+        }
+    """
+
+    response = graphapi_post_v30(
+        mutation,
+        {
+            "input": {
+                "origin": str(origin),
+                "destination": [str(uuid4())],
+                "validity": {"from": "2017-06-01"},
+            }
+        },
+    )
+    assert response.errors is not None
+    assert (
+        one(response.errors)["extensions"]["error_context"]["error_key"]
+        == "E_ORG_UNIT_NOT_FOUND"
+    )
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+def test_update_related_units_outside_validity(
+    graphapi_post_v30: GraphAPIPost,
+    create_org_unit: Callable[..., UUID],
+) -> None:
+    """A destination that is not active at the given date is rejected."""
+
+    origin = create_org_unit("origin")
+    destination = create_org_unit("destination")
+
+    terminate = """
+        mutation TerminateOrgUnit($input: OrganisationUnitTerminateInput!) {
+            org_unit_terminate(input: $input) {
+                uuid
+            }
+        }
+    """
+    response = graphapi_post_v30(
+        terminate,
+        {
+            "input": {
+                "uuid": str(destination),
+                "to": "2017-01-01",
+            }
+        },
+    )
+    assert response.errors is None
+
+    mutation = """
+        mutation UpdateRelatedUnits($input: RelatedUnitsUpdateInput!) {
+            related_units_update(input: $input) {
+                uuid
+            }
+        }
+    """
+
+    response = graphapi_post_v30(
+        mutation,
+        {
+            "input": {
+                "origin": str(origin),
+                "destination": [str(destination)],
+                "validity": {"from": "2018-01-01"},
+            }
+        },
+    )
+    assert response.errors is not None
+    assert (
+        one(response.errors)["extensions"]["error_context"]["error_key"]
+        == "V_DATE_OUTSIDE_ORG_UNIT_RANGE"
+    )
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
 async def test_related_units_update_relates_origin_as_org_unit(
     graphapi_post: GraphAPIPost,
     graphapi_post_v30: GraphAPIPost,
@@ -204,6 +295,141 @@ async def test_related_units_update_relates_origin_as_org_unit(
         "org_unit_response": {"uuid": str(origin)},
         "related_org_unit_response": {"uuid": str(destination)},
     }
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+async def test_related_unit_create_is_read_by_version_30(
+    graphapi_post: GraphAPIPost,
+    graphapi_post_v30: GraphAPIPost,
+    create_org_unit: Callable[..., UUID],
+) -> None:
+    """Related units created in version 31 read as before in version 30."""
+    org_unit = create_org_unit("org_unit")
+    related_org_unit = create_org_unit("related_org_unit")
+    response = graphapi_post(
+        """
+        mutation CreateRelatedUnit($input: RelatedUnitCreateInput!) {
+            related_unit_create(input: $input) { uuid }
+        }
+        """,
+        {
+            "input": {
+                "org_unit": str(org_unit),
+                "related_org_unit": str(related_org_unit),
+                "validity": {"from": "2020-01-01"},
+            }
+        },
+    )
+    assert response.errors is None
+
+    query = """
+        query ReadRelatedUnits($uuid: UUID!) {
+            related_units(filter: {org_units: [$uuid]}) {
+                objects {
+                    current {
+                        org_unit_uuids
+                        org_units_response { objects { uuid } }
+                    }
+                }
+            }
+        }
+    """
+    response = graphapi_post_v30(query, {"uuid": str(org_unit)})
+    assert response.errors is None
+    current = one(response.data["related_units"]["objects"])["current"]
+    expected = {str(org_unit), str(related_org_unit)}
+    assert set(current["org_unit_uuids"]) == expected
+    assert {o["uuid"] for o in current["org_units_response"]["objects"]} == expected
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+async def test_related_units_update_keeps_relations_from_version_31(
+    graphapi_post: GraphAPIPost,
+    graphapi_post_v30: GraphAPIPost,
+    create_org_unit: Callable[..., UUID],
+) -> None:
+    """`related_units_update` sees relations created in version 31.
+
+    As a unit can only be related to another unit once, relating them again is a
+    no-op, and leaving them out terminates the relation.
+    """
+    origin = create_org_unit("origin")
+    destination = create_org_unit("destination")
+    response = graphapi_post(
+        """
+        mutation CreateRelatedUnit($input: RelatedUnitCreateInput!) {
+            related_unit_create(input: $input) { uuid }
+        }
+        """,
+        {
+            "input": {
+                "org_unit": str(destination),
+                "related_org_unit": str(origin),
+                "validity": {"from": "2020-01-01"},
+            }
+        },
+    )
+    assert response.errors is None
+    uuid = response.data["related_unit_create"]["uuid"]
+
+    def relate(destinations: list[UUID]) -> None:
+        response = graphapi_post_v30(
+            """
+            mutation UpdateRelatedUnits($input: RelatedUnitsUpdateInput!) {
+                related_units_update(input: $input) { uuid }
+            }
+            """,
+            {
+                "input": {
+                    "origin": str(origin),
+                    "destination": [str(d) for d in destinations],
+                    "validity": {"from": "2022-01-01"},
+                }
+            },
+        )
+        assert response.errors is None
+
+    def read() -> list[dict[str, Any]]:
+        response = graphapi_post(
+            """
+            query ReadRelatedUnits($uuid: UUID!) {
+                related_units(filter: {org_units: [$uuid]}) {
+                    objects { uuid current { validity { from to } } }
+                }
+            }
+            """,
+            {"uuid": str(origin)},
+        )
+        assert response.errors is None
+        return response.data["related_units"]["objects"]
+
+    relate([destination])
+    assert read() == [
+        {
+            "uuid": uuid,
+            "current": {"validity": {"from": "2020-01-01T00:00:00+01:00", "to": None}},
+        }
+    ]
+
+    # The relation is terminated, so it is no longer current
+    relate([])
+    assert read() == []
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+@pytest.mark.parametrize(
+    "mutator", ["related_unit_create", "related_unit_update", "related_unit_terminate"]
+)
+def test_directed_related_unit_mutators_do_not_exist(
+    graphapi_post_v30: GraphAPIPost, mutator: str
+) -> None:
+    """The directed related unit mutators are introduced in version 31."""
+    response = graphapi_post_v30(f"mutation {{ {mutator} {{ uuid }} }}")
+    assert response.errors is not None
+    assert f"Cannot query field '{mutator}'" in one(response.errors)["message"]
 
 
 @pytest.mark.integration_test

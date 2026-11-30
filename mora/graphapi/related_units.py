@@ -11,7 +11,48 @@ from .. import exceptions
 from .. import lora
 from .. import mapping
 from .. import util
+from ..service.related_unit import RelatedUnitRequestHandler
+from .models import RelatedUnitCreate
 from .models import RelatedUnitsUpdate
+from .models import RelatedUnitTerminate
+from .models import RelatedUnitUpdate
+
+
+async def create_related_unit(input: RelatedUnitCreate) -> UUID:
+    input_dict = jsonable_encoder(input.to_handler_dict())
+
+    request = await RelatedUnitRequestHandler.construct(
+        input_dict, mapping.RequestType.CREATE
+    )
+    uuid = await request.submit()
+
+    return UUID(uuid)
+
+
+async def update_related_unit(input: RelatedUnitUpdate) -> UUID:
+    input_dict = jsonable_encoder(input.to_handler_dict())
+
+    req = {
+        mapping.TYPE: mapping.RELATED_UNIT,
+        mapping.UUID: str(input.uuid),
+        mapping.DATA: input_dict,
+    }
+
+    request = await RelatedUnitRequestHandler.construct(req, mapping.RequestType.EDIT)
+    uuid = await request.submit()
+
+    return UUID(uuid)
+
+
+async def terminate_related_unit(input: RelatedUnitTerminate) -> UUID:
+    input_dict = jsonable_encoder(input.to_handler_dict())
+
+    request = await RelatedUnitRequestHandler.construct(
+        input_dict, mapping.RequestType.TERMINATE
+    )
+    await request.submit()
+
+    return input.uuid
 
 
 async def update_related_units(input: RelatedUnitsUpdate) -> UUID:

@@ -11,15 +11,19 @@ from fastapi.testclient import TestClient
         "/service/details/edit",
     ],
 )
-def test_create_invalid_type(service_client: TestClient, url: str) -> None:
-    response = service_client.request("POST", url, json=[{"type": "kaflaflibob"}])
+# Related units are only written through GraphQL
+@pytest.mark.parametrize("role_type", ["kaflaflibob", "related_unit"])
+def test_create_invalid_type(
+    service_client: TestClient, url: str, role_type: str
+) -> None:
+    response = service_client.request("POST", url, json=[{"type": role_type}])
     assert response.status_code == 400
     assert response.json() == {
         "description": "Unknown role type.",
         "error": True,
         "error_key": "E_UNKNOWN_ROLE_TYPE",
         "status": 400,
-        "types": ["kaflaflibob"],
+        "types": [role_type],
     }
 
 
