@@ -9,6 +9,38 @@ code is up-to-date with the latest version.
 
 Below follows the migration guide for each version.
 
+## Version 31
+
+GraphQL version 31 replaces the symmetric related units with directed ones.
+
+Prior to GraphQL version 31 a related unit was an unordered pair of
+organisation units, read through `org_units`, `org_units_response` or
+`org_unit_uuids`.
+
+In GraphQL version 31 a related unit relates its `org_unit` to its
+`related_org_unit`. `org_units`, `org_units_response` and `org_unit_uuids` are
+replaced by `org_unit_response` and `related_org_unit_response`.
+
+The `origin` of relations created through `related_units_update` is read as
+the `org_unit`. Relations from before OS2mo recorded the direction have the
+unit with the lowest UUID as their `org_unit`.
+
+To migrate, read the units of a related unit as:
+
+```graphql
+query ReadRelatedUnits {
+  related_units {
+    objects {
+      current {
+        org_unit_response { uuid }
+        related_org_unit_response { uuid }
+      }
+    }
+  }
+}
+```
+
+
 ## Version 30
 
 GraphQL version 30 introduces a very minor breaking change to the `itusers`

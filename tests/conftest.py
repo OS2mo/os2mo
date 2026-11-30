@@ -40,12 +40,15 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette_context import request_cycle_context
 
+from mora import common
 from mora import db
+from mora import mapping
 from mora.app import create_app
 from mora.auth import middleware as auth_middleware
 from mora.auth.keycloak.oidc import Token
 from mora.auth.keycloak.oidc import fetch_token
 from mora.auth.keycloak.oidc import token_getter
+from mora.common import get_connector
 from mora.config import get_settings
 from mora.graphapi import schema
 from mora.graphapi.gmodels.mo import Validity as GValidity
@@ -955,6 +958,7 @@ def create_org_unit(
         user_key: str,
         parent: UUID | None = None,
         validity: dict[str, Any] | None = None,
+        uuid: UUID | None = None,
     ) -> UUID:
         mutate_query = """
             mutation CreateOrgUnit($input: OrganisationUnitCreateInput!) {
@@ -967,6 +971,7 @@ def create_org_unit(
             query=mutate_query,
             variables={
                 "input": {
+                    "uuid": str(uuid) if uuid else None,
                     "name": user_key,
                     "user_key": user_key,
                     "parent": str(parent) if parent else None,
@@ -1141,6 +1146,36 @@ def update_engagement(
         assert response.errors is None
         assert response.data
         return UUID(response.data["engagement_update"]["uuid"])
+
+    return inner
+
+
+CreateRawRelatedUnit = Callable[[list[UUID]], Awaitable[UUID]]
+
+
+@pytest.fixture
+def create_raw_related_unit(
+    another_transaction: AnotherTransaction, root_org: UUID
+) -> CreateRawRelatedUnit:
+    """Create a related unit directly in LoRa, relating the units in order.
+
+    Unlike the mutators, the units are not tagged with their roles, as related
+    units created before the roles were recorded, and any number of units may be
+    related, as in malformed related units.
+    """
+
+    async def inner(units: list[UUID]) -> UUID:
+        payload = common.create_organisationsfunktion_payload(
+            funktionsnavn=mapping.RELATED_UNIT_KEY,
+            valid_from="2020-01-01",
+            valid_to="infinity",
+            brugervendtnoegle="raw",
+            tilknyttedebrugere=[],
+            tilknyttedeorganisationer=[str(root_org)],
+            tilknyttedeenheder=[str(unit) for unit in units],
+        )
+        async with another_transaction():
+            return UUID(await get_connector().organisationfunktion.create(payload))
 
     return inner
 

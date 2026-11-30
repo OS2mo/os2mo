@@ -6,10 +6,10 @@ from uuid import UUID
 from uuid import uuid4
 
 import pytest
-from fastapi.encoders import jsonable_encoder
 from more_itertools import one
 
-from tests.conftest import GQLResponse
+from tests.conftest import CreateRawRelatedUnit
+from tests.conftest import SetAuth
 
 from ..conftest import GraphAPIPost
 
@@ -26,7 +26,8 @@ def test_query_all(graphapi_post: GraphAPIPost):
                     objects {
                         uuid
                         user_key
-                        org_unit_uuids
+                        org_unit_response { uuid }
+                        related_org_unit_response { uuid }
                         type
                         validity {from to}
                     }
@@ -37,105 +38,6 @@ def test_query_all(graphapi_post: GraphAPIPost):
     response = graphapi_post(query)
     assert response.errors is None
     assert response.data
-
-
-@pytest.mark.integration_test
-@pytest.mark.usefixtures("fixture_db")
-@pytest.mark.parametrize(
-    "test_data",
-    [
-        {
-            "origin": "2874e1dc-85e6-4269-823a-e1125484dfd3",
-            "destination": [
-                "9d07123e-47ac-4a9a-88c8-da82e3a4bc9e",
-                "68c5d78e-ae26-441f-a143-0103eca8b62a",
-                "dad7d0ad-c7a9-4a94-969d-464337e31fec",
-            ],
-            "validity": {"from": "2017-01-01T00:00:00+01:00", "to": None},
-        },
-        {
-            "origin": "2874e1dc-85e6-4269-823a-e1125484dfd3",
-            "destination": None,
-            "validity": {"from": "2017-01-01T00:00:00+01:00", "to": None},
-        },
-        {
-            "origin": "2874e1dc-85e6-4269-823a-e1125484dfd3",
-            "destination": [
-                "9d07123e-47ac-4a9a-88c8-da82e3a4bc9e",
-                "68c5d78e-ae26-441f-a143-0103eca8b62a",
-                "dad7d0ad-c7a9-4a94-969d-464337e31fec",
-                "b688513d-11f7-4efc-b679-ab082a2055d0",
-                "fa2e23c9-860a-4c90-bcc6-2c0721869a25",
-            ],
-            "validity": {"from": "2017-01-01T00:00:00+01:00", "to": None},
-        },
-        {
-            "origin": "9d07123e-47ac-4a9a-88c8-da82e3a4bc9e",
-            "destination": [
-                "68c5d78e-ae26-441f-a143-0103eca8b62a",
-            ],
-            "validity": {"from": "2017-01-01T00:00:00+01:00", "to": None},
-        },
-    ],
-)
-async def test_update_related_units_integration_test(test_data, graphapi_post) -> None:
-    """Test that relations between units can be updated in LoRa via GraphQL."""
-    uuid = test_data["origin"]
-
-    query = """
-        query RelatedUnits($uuid: UUID!) {
-            related_units(filter: {org_units: [$uuid]}) {
-                objects {
-                    objects {
-                        uuid
-                        user_key
-                        org_unit_uuids
-                    }
-                }
-            }
-        }
-    """
-    response: GQLResponse = graphapi_post(query, {"uuid": str(uuid)})
-    assert response.errors is None
-
-    mutation = """
-        mutation UpdateRelatedUnits($input: RelatedUnitsUpdateInput!) {
-            related_units_update(input: $input) {
-                uuid
-            }
-        }
-    """
-    response: GQLResponse = graphapi_post(
-        mutation, {"input": jsonable_encoder(test_data)}
-    )
-    assert response.errors is None
-
-    verify_query = """
-        query VerifyQuery($org_units: UUID!) {
-            related_units(filter: {org_units: [$org_units]}) {
-                objects {
-                    objects {
-                        org_unit_uuids
-                    }
-            }
-        }
-    }
-    """
-    response: GQLResponse = graphapi_post(
-        verify_query, {"org_units": str(test_data["origin"])}
-    )
-    assert response.errors is None
-
-    objects = response.data["related_units"]["objects"]
-
-    if test_data["destination"] is None:
-        assert objects == []
-    else:
-        relations = [
-            {"objects": [{"org_unit_uuids": [str(dest), str(test_data["origin"])]}]}
-            for dest in test_data["destination"]
-        ]
-        assert len(relations) == len(objects)
 
 
 @pytest.mark.integration_test
@@ -225,3 +127,130 @@ def test_update_related_units_outside_validity(
         one(response.errors)["extensions"]["error_context"]["error_key"]
         == "V_DATE_OUTSIDE_ORG_UNIT_RANGE"
     )
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+async def test_a_reader_reads_the_units_of_a_related_unit(
+    set_auth: SetAuth,
+    graphapi_post: GraphAPIPost,
+    create_org_unit: Callable[..., UUID],
+) -> None:
+    """The Reader policy grants the units of related units."""
+    a = create_org_unit("a")
+    b = create_org_unit("b")
+    # Related as the admin, before the caller is switched
+    response = graphapi_post(
+        """
+        mutation UpdateRelatedUnits($input: RelatedUnitsUpdateInput!) {
+            related_units_update(input: $input) { uuid }
+        }
+        """,
+        {
+            "input": {
+                "origin": str(a),
+                "destination": [str(b)],
+                "validity": {"from": "2020-01-01"},
+            }
+        },
+        url="/graphql/v30",
+    )
+    assert response.errors is None
+
+    set_auth({"reader"}, uuid4())
+    response = graphapi_post(
+        """
+        query {
+            related_units {
+                objects {
+                    current {
+                        org_unit_response { uuid }
+                        related_org_unit_response { uuid }
+                    }
+                }
+            }
+        }
+        """
+    )
+    assert response.errors is None
+    assert one(response.data["related_units"]["objects"])["current"] == {
+        "org_unit_response": {"uuid": str(a)},
+        "related_org_unit_response": {"uuid": str(b)},
+    }
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+@pytest.mark.parametrize("reverse", [False, True])
+async def test_related_unit_without_roles_is_directed_by_uuid(
+    graphapi_post: GraphAPIPost,
+    create_org_unit: Callable[..., UUID],
+    create_raw_related_unit: CreateRawRelatedUnit,
+    reverse: bool,
+) -> None:
+    """Related units from before the roles were recorded are directed by UUID.
+
+    LoRa returns the units in no fixed order, so it cannot be used.
+    """
+    a = create_org_unit("a", uuid=UUID("00000000-0000-0000-0000-00000000000a"))
+    b = create_org_unit("b", uuid=UUID("00000000-0000-0000-0000-00000000000b"))
+    uuid = await create_raw_related_unit([b, a] if reverse else [a, b])
+
+    response = graphapi_post(
+        """
+        query ReadRelatedUnit($uuid: UUID!) {
+            related_units(filter: {uuids: [$uuid]}) {
+                objects {
+                    current {
+                        org_unit_response { uuid }
+                        related_org_unit_response { uuid }
+                    }
+                }
+            }
+        }
+        """,
+        {"uuid": str(uuid)},
+    )
+    assert response.errors is None
+    assert one(response.data["related_units"]["objects"])["current"] == {
+        "org_unit_response": {"uuid": str(a)},
+        "related_org_unit_response": {"uuid": str(b)},
+    }
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+async def test_related_unit_with_one_unit(
+    graphapi_post: GraphAPIPost,
+    create_org_unit: Callable[..., UUID],
+    create_raw_related_unit: CreateRawRelatedUnit,
+) -> None:
+    """A malformed related unit lacking a unit is read, not failing the query."""
+    a = create_org_unit("a")
+    uuid = await create_raw_related_unit([a])
+
+    response = graphapi_post(
+        """
+        query ReadRelatedUnits {
+            related_units {
+                objects {
+                    uuid
+                    current {
+                        org_unit_response { uuid }
+                        related_org_unit_response { uuid }
+                    }
+                }
+            }
+        }
+        """
+    )
+    assert response.errors is None
+    assert response.data["related_units"]["objects"] == [
+        {
+            "uuid": str(uuid),
+            "current": {
+                "org_unit_response": {"uuid": str(a)},
+                "related_org_unit_response": None,
+            },
+        }
+    ]
