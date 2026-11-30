@@ -6,6 +6,7 @@ import operator
 import typing
 from contextlib import suppress
 
+from more_itertools import first
 from os2mo_http_trigger_protocol import EventType  # noqa
 from os2mo_http_trigger_protocol import RequestType  # noqa
 
@@ -308,6 +309,67 @@ ASSOCIATED_ORG_UNIT_FIELD = FieldTuple(
     path=("relationer", "tilknyttedeenheder"),
     type=FieldTypes.ADAPTED_ZERO_TO_MANY,
 )
+
+# The two units of a related unit are told apart by the relation's objekttype,
+# as LoRa does not preserve the order of relations
+RELATED_UNIT_ORG_UNIT_OBJECTTYPE = "org_unit"
+RELATED_UNIT_RELATED_ORG_UNIT_OBJECTTYPE = "related_org_unit"
+
+
+def get_related_unit_uuids(obj: dict) -> tuple[str | None, str | None]:
+    """Get the `(org_unit, related_org_unit)` UUIDs of a related unit.
+
+    Relations written before the units were tagged by objekttype carry no
+    roles. As LoRa does not return relations in any fixed order, those are
+    assigned by UUID, so that every read agrees on the direction.
+
+    Either UUID is `None` if the related unit has fewer than two units.
+    """
+    relations = [
+        r for r in ASSOCIATED_ORG_UNIT_FIELD(obj) if r.get("uuid") not in (None, "")
+    ]
+    tagged = {r.get("objekttype"): r["uuid"] for r in relations}
+    org_unit = tagged.get(RELATED_UNIT_ORG_UNIT_OBJECTTYPE)
+    related_org_unit = tagged.get(RELATED_UNIT_RELATED_ORG_UNIT_OBJECTTYPE)
+    untagged = iter(
+        sorted(
+            r["uuid"]
+            for r in relations
+            if r["uuid"] not in (org_unit, related_org_unit)
+        )
+    )
+    if org_unit is None:
+        org_unit = next(untagged, None)
+    if related_org_unit is None:
+        related_org_unit = next(untagged, None)
+    return org_unit, related_org_unit
+
+
+def tag_related_units(
+    payload: dict, org_unit_uuid: str, related_org_unit_uuid: str
+) -> dict:
+    """Tag the units of a related unit payload with their roles.
+
+    LoRa does not preserve the order of relations, so the order cannot be used
+    to tell the units apart.
+    """
+    objekttypes = {
+        org_unit_uuid: RELATED_UNIT_ORG_UNIT_OBJECTTYPE,
+        related_org_unit_uuid: RELATED_UNIT_RELATED_ORG_UNIT_OBJECTTYPE,
+    }
+    for relation in ASSOCIATED_ORG_UNIT_FIELD(payload):
+        relation["objekttype"] = objekttypes[relation["uuid"]]
+    return payload
+
+
+def related_unit_user_key(org_unit: dict, related_org_unit: dict) -> str:
+    """The default user-key of a related unit, from its units in LoRa."""
+    org_unit_bvn, related_org_unit_bvn = (
+        first(ORG_UNIT_EGENSKABER_FIELD(unit))["brugervendtnoegle"]
+        for unit in (org_unit, related_org_unit)
+    )
+    return f"{org_unit_bvn} <-> {related_org_unit_bvn}"
+
 
 ASSOCIATED_FUNCTION_FIELD = FieldTuple(
     path=("relationer", "tilknyttedefunktioner"),

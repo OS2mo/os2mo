@@ -92,21 +92,18 @@ async def _map_org_units(origin: UUID | str, req: dict) -> dict[str, list[UUID |
     }
 
     creations = [
-        common.create_organisationsfunktion_payload(
-            mapping.RELATED_UNIT_KEY,
-            date,  # type: ignore
-            util.POSITIVE_INFINITY,  # type: ignore
-            "{} <-> {}".format(
-                mapping.ORG_UNIT_EGENSKABER_FIELD(units[origin])[0][
-                    "brugervendtnoegle"
-                ],
-                mapping.ORG_UNIT_EGENSKABER_FIELD(units[str(destid)])[0][
-                    "brugervendtnoegle"
-                ],
+        mapping.tag_related_units(
+            common.create_organisationsfunktion_payload(
+                mapping.RELATED_UNIT_KEY,
+                date,  # type: ignore
+                util.POSITIVE_INFINITY,  # type: ignore
+                mapping.related_unit_user_key(units[origin], units[str(destid)]),
+                tilknyttedebrugere=[],
+                tilknyttedeorganisationer=[orgid],
+                tilknyttedeenheder=[origin, str(destid)],
             ),
-            tilknyttedebrugere=[],
-            tilknyttedeorganisationer=[orgid],
-            tilknyttedeenheder=[origin, str(destid)],
+            origin,
+            str(destid),
         )
         for destid in destinations
         if destid not in preexisting
