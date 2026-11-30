@@ -31,6 +31,9 @@ The `origin` of relations created through `related_units_update` is read as
 the `org_unit`. Relations from before OS2mo recorded the direction have the
 unit with the lowest UUID as their `org_unit`.
 
+A pair of units may only be related once at a time, in either direction. This
+also holds for `related_units_update` in older versions.
+
 The units of a related unit cannot be changed, as a relation between other
 units is another relation. Terminate the relation and create another instead.
 

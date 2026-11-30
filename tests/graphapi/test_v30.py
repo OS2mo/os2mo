@@ -462,3 +462,53 @@ async def test_related_unit_with_one_unit(
         "org_unit_uuids": [str(a)],
         "org_units_response": {"objects": [{"uuid": str(a)}]},
     }
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+async def test_related_units_update_does_not_relate_units_twice(
+    graphapi_post: GraphAPIPost,
+    graphapi_post_v30: GraphAPIPost,
+    create_org_unit: Callable[..., UUID],
+) -> None:
+    """`related_units_update` does not relate units which are related later on.
+
+    It only looks for relations as of its start date, so it would otherwise
+    relate the units again, alongside the later relation.
+    """
+    a = create_org_unit("a")
+    b = create_org_unit("b")
+    response = graphapi_post(
+        """
+        mutation CreateRelatedUnit($input: RelatedUnitCreateInput!) {
+            related_unit_create(input: $input) { uuid }
+        }
+        """,
+        {
+            "input": {
+                "org_unit": str(b),
+                "related_org_unit": str(a),
+                "validity": {"from": "2027-01-01"},
+            }
+        },
+    )
+    assert response.errors is None
+
+    response = graphapi_post_v30(
+        """
+        mutation UpdateRelatedUnits($input: RelatedUnitsUpdateInput!) {
+            related_units_update(input: $input) { uuid }
+        }
+        """,
+        {
+            "input": {
+                "origin": str(a),
+                "destination": [str(b)],
+                "validity": {"from": "2026-01-01"},
+            }
+        },
+    )
+    assert response.errors is not None
+    assert one(response.errors)["extensions"]["error_context"]["error_key"] == (
+        "V_DUPLICATED_RELATED_UNIT"
+    )

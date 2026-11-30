@@ -291,6 +291,50 @@ async def test_related_unit_terminate(
 
 @pytest.mark.integration_test
 @pytest.mark.usefixtures("empty_db")
+@pytest.mark.parametrize("swap", [False, True])
+async def test_related_unit_create_duplicate(
+    create_org_unit: Callable[..., UUID],
+    create_related_unit: Callable[[dict[str, Any]], GQLResponse],
+    swap: bool,
+) -> None:
+    """Units cannot be related more than once at a time, in either direction."""
+    a = create_org_unit("a")
+    b = create_org_unit("b")
+    response = create_related_unit(
+        {
+            "org_unit": str(a),
+            "related_org_unit": str(b),
+            "validity": {"from": "2020-01-01", "to": "2020-12-31"},
+        }
+    )
+    assert response.errors is None
+
+    org_unit, related_org_unit = (b, a) if swap else (a, b)
+    response = create_related_unit(
+        {
+            "org_unit": str(org_unit),
+            "related_org_unit": str(related_org_unit),
+            "validity": {"from": "2020-06-01"},
+        }
+    )
+    assert response.errors is not None
+    assert one(response.errors)["extensions"]["error_context"]["error_key"] == (
+        "V_DUPLICATED_RELATED_UNIT"
+    )
+
+    # Relating them again once the first relation has ended is fine
+    response = create_related_unit(
+        {
+            "org_unit": str(org_unit),
+            "related_org_unit": str(related_org_unit),
+            "validity": {"from": "2021-01-01"},
+        }
+    )
+    assert response.errors is None
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
 async def test_a_reader_reads_the_units_of_a_related_unit(
     set_auth: SetAuth,
     graphapi_post: GraphAPIPost,
@@ -370,6 +414,53 @@ async def test_related_unit_update_cannot_change_units(
         f"Field '{field}' is not defined by type 'RelatedUnitUpdateInput'"
         in (one(response.errors)["message"])
     )
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+async def test_related_unit_update_into_duplicate(
+    graphapi_post: GraphAPIPost,
+    create_org_unit: Callable[..., UUID],
+    create_related_unit: Callable[[dict[str, Any]], GQLResponse],
+) -> None:
+    """A relation cannot be extended into another relation of the same units."""
+    a = create_org_unit("a")
+    b = create_org_unit("b")
+    response = create_related_unit(
+        {
+            "org_unit": str(a),
+            "related_org_unit": str(b),
+            "validity": {"from": "2020-01-01", "to": "2020-12-31"},
+        }
+    )
+    assert response.errors is None
+    uuid = response.data["related_unit_create"]["uuid"]
+    response = create_related_unit(
+        {
+            "org_unit": str(b),
+            "related_org_unit": str(a),
+            "validity": {"from": "2022-01-01"},
+        }
+    )
+    assert response.errors is None
+
+    def extend(to: str | None) -> GQLResponse:
+        return graphapi_post(
+            """
+            mutation UpdateRelatedUnit($input: RelatedUnitUpdateInput!) {
+                related_unit_update(input: $input) { uuid }
+            }
+            """,
+            {"input": {"uuid": uuid, "validity": {"from": "2020-01-01", "to": to}}},
+        )
+
+    response = extend(None)
+    assert response.errors is not None
+    assert one(response.errors)["extensions"]["error_context"]["error_key"] == (
+        "V_DUPLICATED_RELATED_UNIT"
+    )
+    # Extending it until the other relation starts is fine
+    assert extend("2021-12-31").errors is None
 
 
 @pytest.mark.integration_test

@@ -1,10 +1,14 @@
 # SPDX-FileCopyrightText: Magenta ApS <https://magenta.dk>
 # SPDX-License-Identifier: MPL-2.0
+import hashlib
 import uuid
 from datetime import datetime
 from typing import Any
 
+from sqlalchemy import text
+
 from .. import common
+from .. import db
 from .. import exceptions
 from .. import lora
 from .. import mapping
@@ -55,6 +59,9 @@ class RelatedUnitRequestHandler(handlers.OrgFunkRequestHandler):
         )
 
         func_id = util.get_uuid(req, required=False) or str(uuid.uuid4())
+        await ensure_not_already_related(
+            org_unit_uuid, related_org_unit_uuid, valid_from, valid_to, func_id
+        )
         bvn = util.checked_get(req, mapping.USER_KEY, "") or await _default_user_key(
             org_unit_uuid, related_org_unit_uuid, valid_from
         )
@@ -112,7 +119,7 @@ class RelatedUnitRequestHandler(handlers.OrgFunkRequestHandler):
 
         # The units of a related unit never change, as a relation between other
         # units is another relation. The update may still extend the relation,
-        # so the units must exist meanwhile.
+        # so the units must exist and not be related otherwise meanwhile.
         org_unit_uuid, related_org_unit_uuid = mapping.get_related_unit_uuids(original)
         if org_unit_uuid is None or related_org_unit_uuid is None:
             exceptions.ErrorCodes.E_INVALID_INPUT(
@@ -123,6 +130,9 @@ class RelatedUnitRequestHandler(handlers.OrgFunkRequestHandler):
             await validator.is_date_range_in_org_unit_range(
                 {mapping.UUID: unit_uuid}, new_from, new_to
             )
+        await ensure_not_already_related(
+            org_unit_uuid, related_org_unit_uuid, new_from, new_to, related_unit_uuid
+        )
 
         payload = common.update_payload(
             new_from, new_to, update_fields, original, payload
@@ -131,6 +141,47 @@ class RelatedUnitRequestHandler(handlers.OrgFunkRequestHandler):
         self.payload = payload
         self.uuid = related_unit_uuid
         self.trigger_dict.update({Trigger.ORG_UNIT_UUID: org_unit_uuid})
+
+
+async def ensure_not_already_related(
+    org_unit_uuid: str,
+    related_org_unit_uuid: str,
+    valid_from: datetime,
+    valid_to: datetime,
+    related_unit_uuid: str | None = None,
+) -> None:
+    """Ensure no other related unit relates the units during the validity.
+
+    Integrations using `related_units_update` (GraphQL version 30 and older)
+    assume that a pair of units is related at most once.
+
+    The pair is locked until the end of the transaction, so concurrent requests
+    relating the same units cannot both pass the check before either writes.
+    """
+    pair = "|".join(sorted([str(org_unit_uuid), str(related_org_unit_uuid)]))
+    key = int.from_bytes(hashlib.sha256(pair.encode()).digest()[:8], "big", signed=True)
+    await db.get_session().execute(
+        text("SELECT pg_advisory_xact_lock(:key)"), {"key": key}
+    )
+
+    c = lora.Connector(
+        virkningfra=util.to_lora_time(valid_from),
+        virkningtil=util.to_lora_time(valid_to),
+    )
+    others = await c.organisationfunktion.get_all(
+        funktionsnavn=mapping.RELATED_UNIT_KEY,
+        tilknyttedeenheder=org_unit_uuid,
+        gyldighed="Aktiv",
+    )
+    for other_uuid, other in others:
+        if other_uuid == related_unit_uuid:
+            continue
+        if related_org_unit_uuid in mapping.ASSOCIATED_ORG_UNIT_FIELD.get_uuids(other):
+            exceptions.ErrorCodes.V_DUPLICATED_RELATED_UNIT(
+                org_unit_uuid=org_unit_uuid,
+                related_org_unit_uuid=related_org_unit_uuid,
+                related_unit_uuid=other_uuid,
+            )
 
 
 async def _default_user_key(

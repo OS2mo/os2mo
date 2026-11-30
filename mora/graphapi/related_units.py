@@ -12,6 +12,7 @@ from .. import lora
 from .. import mapping
 from .. import util
 from ..service.related_unit import RelatedUnitRequestHandler
+from ..service.related_unit import ensure_not_already_related
 from .models import RelatedUnitCreate
 from .models import RelatedUnitsUpdate
 from .models import RelatedUnitTerminate
@@ -122,6 +123,13 @@ async def _map_org_units(origin: UUID | str, req: dict) -> dict[str, list[UUID |
         for unitid in mapping.ASSOCIATED_ORG_UNITS_FIELD.get_uuids(func)
         if unitid != origin
     }
+
+    # Relations are only looked up as of `date` above, but a pair of units may
+    # only be related once at a time, so they must not be related later either
+    for destid in sorted(destinations - preexisting.keys()):
+        await ensure_not_already_related(
+            origin, str(destid), date, util.POSITIVE_INFINITY
+        )
 
     edits = {
         funcid: common.inactivate_org_funktion_payload(
