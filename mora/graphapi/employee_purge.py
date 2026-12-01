@@ -240,7 +240,14 @@ async def fetch_org_function_data(
         for uuid, function_name in function_names
     }
     for uuid, rel_type, rel_maal_uuid in relations:
-        getattr(org_function_data[uuid], rel_type).add(rel_maal_uuid)
+        data = org_function_data[uuid]
+        match rel_type:
+            case OrganisationFunktionRelationKode.tilknyttedebrugere:
+                data.tilknyttedebrugere.add(rel_maal_uuid)
+            case OrganisationFunktionRelationKode.tilknyttedepersoner:
+                data.tilknyttedepersoner.add(rel_maal_uuid)
+            case OrganisationFunktionRelationKode.tilknyttedefunktioner:
+                data.tilknyttedefunktioner.add(rel_maal_uuid)
 
     return org_function_data
 
