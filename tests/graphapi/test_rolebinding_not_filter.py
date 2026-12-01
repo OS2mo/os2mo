@@ -88,8 +88,8 @@ def test_rolebinding_not_filter(
             {
                 "user_key": user_key,
                 "name": user_key,
-                "facet_uuid": str(role_facet),
-                "it_system_uuid": str(itsystem),
+                "facet_uuid": role_facet,
+                "it_system_uuid": itsystem,
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -98,8 +98,8 @@ def test_rolebinding_not_filter(
     ituser = create_ituser(
         {
             "user_key": "ituser",
-            "itsystem": str(itsystem),
-            "person": str(create_person()),
+            "itsystem": itsystem,
+            "person": create_person(),
             "validity": {"from": "2020-01-01"},
         }
     )
@@ -113,8 +113,8 @@ def test_rolebinding_not_filter(
         create_rolebinding(
             {
                 "user_key": user_key,
-                "ituser": str(ituser),
-                "role": str(role),
+                "ituser": ituser,
+                "role": role,
                 "validity": validity,
             }
         )

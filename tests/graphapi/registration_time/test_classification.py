@@ -47,7 +47,7 @@ def temporally_spread_classification_data(
             "user_key": "class_create",
             "scope": "DAR",
             "name": "Postadresse",
-            "facet_uuid": str(facet_uuid),
+            "facet_uuid": facet_uuid,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -55,7 +55,7 @@ def temporally_spread_classification_data(
 
     update_facet(
         {
-            "uuid": str(facet_uuid),
+            "uuid": facet_uuid,
             "user_key": "facet_update",
             "validity": {
                 "from": "1970-01-01",
@@ -67,11 +67,11 @@ def temporally_spread_classification_data(
 
     update_class(
         {
-            "uuid": str(class_uuid),
+            "uuid": class_uuid,
             "user_key": "class_update",
             "scope": "DAR",
             "name": "Postadresse",
-            "facet_uuid": str(facet_uuid),
+            "facet_uuid": facet_uuid,
             "validity": {
                 "from": "1970-01-01",
                 "to": None,

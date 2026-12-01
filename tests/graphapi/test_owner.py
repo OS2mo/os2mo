@@ -87,9 +87,9 @@ async def test_owner_person_linked_detail(
     def ituser_for(person: UUID) -> UUID:
         return create_ituser(
             {
-                "user_key": str(person),
-                "itsystem": str(itsystem),
-                "person": str(person),
+                "user_key": person,
+                "itsystem": itsystem,
+                "person": person,
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -190,7 +190,7 @@ async def test_owner_create_under_owned_parent(
                     "input": {
                         "name": name,
                         "user_key": name,
-                        "org_unit_type": str(uuid4()),
+                        "org_unit_type": uuid4(),
                         "validity": {"from": "2020-01-01"},
                         **fields,
                     }
@@ -565,10 +565,10 @@ async def test_owner_bulk_update_requires_all_items_owned(
         return create_engagement(
             {
                 "user_key": user_key,
-                "person": str(bob),
-                "org_unit": str(org_unit),
-                "engagement_type": str(uuid4()),
-                "job_function": str(uuid4()),
+                "person": bob,
+                "org_unit": org_unit,
+                "engagement_type": uuid4(),
+                "job_function": uuid4(),
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -622,8 +622,8 @@ async def test_owner_cannot_delete_a_detail(
     ituser = create_ituser(
         {
             "user_key": "acct",
-            "itsystem": str(itsystem),
-            "person": str(bob),
+            "itsystem": itsystem,
+            "person": bob,
             "validity": {"from": "2020-01-01"},
         }
     )
@@ -664,7 +664,7 @@ async def test_owner_through_authoritative_it_system(
     # that very one
     create_itsystem(
         {
-            "uuid": str(ACTIVE_DIRECTORY_UUID),
+            "uuid": ACTIVE_DIRECTORY_UUID,
             "user_key": "authoritative",
             "name": "Authoritative",
             "validity": {"from": "2020-01-01"},
@@ -673,8 +673,8 @@ async def test_owner_through_authoritative_it_system(
     create_ituser(
         {
             "user_key": "alice",
-            "itsystem": str(ACTIVE_DIRECTORY_UUID),
-            "person": str(alice),
+            "itsystem": ACTIVE_DIRECTORY_UUID,
+            "person": alice,
             "external_id": external_id,
             "validity": {"from": "2020-01-01"},
         }
@@ -705,7 +705,7 @@ async def test_owner_vacant_seat_grants_nobody(
     create_owner(
         {
             "owner": None,
-            "org_unit": str(unit),
+            "org_unit": unit,
             "validity": {"from": "2020-01-01"},
         }
     )
@@ -893,7 +893,7 @@ async def test_owner_bulk_addresses_require_every_unit_or_person_owned(
     )
     email = create_class(
         {
-            "facet_uuid": str(facet),
+            "facet_uuid": facet,
             "user_key": "email",
             "name": "Email",
             "scope": "EMAIL",
@@ -971,9 +971,9 @@ async def test_owner_terminates_an_association_through_its_unit_or_person(
     def association_for(org_unit: UUID, person: UUID) -> UUID:
         return create_association(
             {
-                "org_unit": str(org_unit),
-                "person": str(person),
-                "association_type": str(uuid4()),
+                "org_unit": org_unit,
+                "person": person,
+                "association_type": uuid4(),
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -1034,9 +1034,9 @@ async def test_owner_itassociation_create_is_gated_on_the_unit(
     def ituser_for(person: UUID) -> UUID:
         return create_ituser(
             {
-                "user_key": str(person),
-                "itsystem": str(itsystem),
-                "person": str(person),
+                "user_key": person,
+                "itsystem": itsystem,
+                "person": person,
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -1108,9 +1108,9 @@ async def test_owner_itassociation_update_requires_owning_the_destination(
     def ituser_for(person: UUID) -> UUID:
         return create_ituser(
             {
-                "user_key": str(person),
-                "itsystem": str(itsystem),
-                "person": str(person),
+                "user_key": person,
+                "itsystem": itsystem,
+                "person": person,
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -1118,10 +1118,10 @@ async def test_owner_itassociation_update_requires_owning_the_destination(
     def itassociation_for(org_unit: UUID, person: UUID) -> UUID:
         return create_itassociation(
             {
-                "org_unit": str(org_unit),
-                "person": str(person),
-                "it_user": str(ituser_for(person)),
-                "job_function": str(uuid4()),
+                "org_unit": org_unit,
+                "person": person,
+                "it_user": ituser_for(person),
+                "job_function": uuid4(),
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -1196,9 +1196,9 @@ async def test_owner_terminates_an_itassociation_through_its_unit_or_person(
     def ituser_for(person: UUID) -> UUID:
         return create_ituser(
             {
-                "user_key": str(person),
-                "itsystem": str(itsystem),
-                "person": str(person),
+                "user_key": person,
+                "itsystem": itsystem,
+                "person": person,
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -1206,10 +1206,10 @@ async def test_owner_terminates_an_itassociation_through_its_unit_or_person(
     def itassociation_for(org_unit: UUID, person: UUID) -> UUID:
         return create_itassociation(
             {
-                "org_unit": str(org_unit),
-                "person": str(person),
-                "it_user": str(ituser_for(person)),
-                "job_function": str(uuid4()),
+                "org_unit": org_unit,
+                "person": person,
+                "it_user": ituser_for(person),
+                "job_function": uuid4(),
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -1401,7 +1401,7 @@ async def test_owner_ituser_create_on_person_or_unit(
             variables=jsonable_encoder(
                 {
                     "input": {
-                        "user_key": str(uuid4()),
+                        "user_key": uuid4(),
                         "itsystem": itsystem,
                         "validity": {"from": "2020-01-01"},
                         **fields,
@@ -1453,7 +1453,7 @@ async def test_owner_terminates_an_ituser_through_its_unit_or_person(
         return create_ituser(
             jsonable_encoder(
                 {
-                    "user_key": str(uuid4()),
+                    "user_key": uuid4(),
                     "itsystem": itsystem,
                     "validity": {"from": "2020-01-01"},
                     **fields,
@@ -1572,9 +1572,9 @@ async def test_owner_kle_update_requires_owning_both_units(
     def kle_on(org_unit: UUID) -> UUID:
         return create_kle(
             {
-                "org_unit": str(org_unit),
-                "kle_number": str(uuid4()),
-                "kle_aspects": [str(uuid4())],
+                "org_unit": org_unit,
+                "kle_number": uuid4(),
+                "kle_aspects": [uuid4()],
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -1649,9 +1649,9 @@ async def test_owner_kle_terminate_requires_owning_the_unit(
     def kle_on(org_unit: UUID) -> UUID:
         return create_kle(
             {
-                "org_unit": str(org_unit),
-                "kle_number": str(uuid4()),
-                "kle_aspects": [str(uuid4())],
+                "org_unit": org_unit,
+                "kle_number": uuid4(),
+                "kle_aspects": [uuid4()],
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -1710,10 +1710,10 @@ async def test_owner_leave_update_follows_the_person(
     def engagement_for(person: UUID) -> UUID:
         return create_engagement(
             {
-                "person": str(person),
-                "org_unit": str(unit),
-                "engagement_type": str(uuid4()),
-                "job_function": str(uuid4()),
+                "person": person,
+                "org_unit": unit,
+                "engagement_type": uuid4(),
+                "job_function": uuid4(),
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -1721,9 +1721,9 @@ async def test_owner_leave_update_follows_the_person(
     def leave_for(person: UUID) -> UUID:
         return create_leave(
             {
-                "person": str(person),
-                "engagement": str(engagement_for(person)),
-                "leave_type": str(uuid4()),
+                "person": person,
+                "engagement": engagement_for(person),
+                "leave_type": uuid4(),
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -1793,18 +1793,18 @@ async def test_owner_leave_terminate_follows_the_person(
     def leave_for(person: UUID) -> UUID:
         engagement = create_engagement(
             {
-                "person": str(person),
-                "org_unit": str(unit),
-                "engagement_type": str(uuid4()),
-                "job_function": str(uuid4()),
+                "person": person,
+                "org_unit": unit,
+                "engagement_type": uuid4(),
+                "job_function": uuid4(),
                 "validity": {"from": "2020-01-01"},
             }
         )
         return create_leave(
             {
-                "person": str(person),
-                "engagement": str(engagement),
-                "leave_type": str(uuid4()),
+                "person": person,
+                "engagement": engagement,
+                "leave_type": uuid4(),
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -2094,16 +2094,16 @@ async def test_owner_rolebinding_create_is_gated_on_its_unit(
         {
             "user_key": "admin",
             "name": "Administrator",
-            "facet_uuid": str(role_facet),
-            "it_system_uuid": str(itsystem),
+            "facet_uuid": role_facet,
+            "it_system_uuid": itsystem,
             "validity": {"from": "2010-01-01"},
         }
     )
     ituser = create_ituser(
         {
             "user_key": "bob",
-            "itsystem": str(itsystem),
-            "person": str(bob),
+            "itsystem": itsystem,
+            "person": bob,
             "validity": {"from": "2010-01-01"},
         }
     )
@@ -2172,16 +2172,16 @@ async def test_owner_rolebinding_terminate_is_gated_on_its_unit_only(
         {
             "user_key": "admin",
             "name": "Administrator",
-            "facet_uuid": str(role_facet),
-            "it_system_uuid": str(itsystem),
+            "facet_uuid": role_facet,
+            "it_system_uuid": itsystem,
             "validity": {"from": "2010-01-01"},
         }
     )
     ituser = create_ituser(
         {
             "user_key": "bob",
-            "itsystem": str(itsystem),
-            "person": str(bob),
+            "itsystem": itsystem,
+            "person": bob,
             "validity": {"from": "2010-01-01"},
         }
     )
@@ -2256,16 +2256,16 @@ async def test_owner_bulk_rolebindings_require_every_unit_owned(
         {
             "user_key": "admin",
             "name": "Administrator",
-            "facet_uuid": str(role_facet),
-            "it_system_uuid": str(itsystem),
+            "facet_uuid": role_facet,
+            "it_system_uuid": itsystem,
             "validity": {"from": "2010-01-01"},
         }
     )
     ituser = create_ituser(
         {
             "user_key": "bob",
-            "itsystem": str(itsystem),
-            "person": str(bob),
+            "itsystem": itsystem,
+            "person": bob,
             "validity": {"from": "2010-01-01"},
         }
     )

@@ -56,11 +56,11 @@ def test_engagement_primary_filter(
         create_engagement(
             {
                 "user_key": user_key,
-                "engagement_type": str(uuid4()),
-                "job_function": str(uuid4()),
-                "org_unit": str(org_unit),
-                "person": str(person),
-                "primary": str(primary) if primary is not None else None,
+                "engagement_type": uuid4(),
+                "job_function": uuid4(),
+                "org_unit": org_unit,
+                "person": person,
+                "primary": primary,
                 "validity": {"from": "2024-01-01"},
             }
         )
@@ -102,11 +102,11 @@ def test_engagement_primary_survives_validity_extension(
     engagement_uuid = create_engagement(
         {
             "user_key": "eng_primary",
-            "engagement_type": str(uuid4()),
-            "job_function": str(uuid4()),
-            "org_unit": str(org_unit),
-            "person": str(person),
-            "primary": str(primary_class),
+            "engagement_type": uuid4(),
+            "job_function": uuid4(),
+            "org_unit": org_unit,
+            "person": person,
+            "primary": primary_class,
             "validity": {"from": "2024-01-01", "to": "2024-12-31"},
         }
     )
@@ -122,7 +122,7 @@ def test_engagement_primary_survives_validity_extension(
         """,
         {
             "input": {
-                "uuid": str(engagement_uuid),
+                "uuid": engagement_uuid,
                 "validity": {"from": "2024-01-01", "to": "2025-12-31"},
             }
         },
@@ -142,7 +142,7 @@ def test_engagement_primary_survives_validity_extension(
             }
         }
         """,
-        {"uuid": str(engagement_uuid)},
+        {"uuid": engagement_uuid},
     )
     assert read_response.errors is None
     assert read_response.data

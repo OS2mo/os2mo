@@ -251,12 +251,12 @@ async def test_my_listeners(
     assert read_my_listeners() == {mo2bpc, bpc2mo}
 
     # Get rid of mo2bpc and check that we can only see bpc2mo
-    deleted = delete_listener({"uuid": str(mo2bpc)})
+    deleted = delete_listener({"uuid": mo2bpc})
     assert deleted is True
     assert read_my_listeners() == {bpc2mo}
 
     # Tear down bpc2mo and check that we end up with no listenres
-    deleted = delete_listener({"uuid": str(bpc2mo)})
+    deleted = delete_listener({"uuid": bpc2mo})
     assert deleted is True
     assert read_my_listeners() == set()
     assert read_my_namespaces() == {bpc_ns}

@@ -203,7 +203,7 @@ def test_query_is_primary_multiple_on_same_person(graphapi_post: GraphAPIPost) -
     # Test that looking up a single engagement works as expected
     for engagement_uuid, expected in expected_map.items():
         response = graphapi_post(
-            query, variables={"filter": {"uuids": [str(engagement_uuid)]}}
+            query, variables={"filter": {"uuids": [engagement_uuid]}}
         )
         assert response.errors is None
         assert response.data is not None
@@ -327,11 +327,11 @@ async def test_create_engagement_integration_test(
 
     test_data = {
         "user_key": "asd123",
-        "org_unit": str(org_uuid),
-        "employee": str(employee_uuids[0]),
-        "engagement_type": str(engagement_type_uuids[0]),
-        "job_function": str(job_function_uuids[0]),
-        "primary": str(primary_uuids[0]),
+        "org_unit": org_uuid,
+        "employee": employee_uuids[0],
+        "engagement_type": engagement_type_uuids[0],
+        "job_function": job_function_uuids[0],
+        "primary": primary_uuids[0],
         "fraction": 500000,
         "validity": {
             "from": start_date.isoformat(),
@@ -372,7 +372,7 @@ async def test_create_engagement_integration_test(
             }
         }
     """
-    response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    response = graphapi_post(verify_query, {"uuid": uuid})
     assert response.errors is None
     assert response.data is not None
     obj = one(one(response.data["engagements"]["objects"])["objects"])
@@ -748,10 +748,10 @@ async def test_create_engagement_with_extensions_fields_integrations_test(
     extension_field_text = "Extension Text"
 
     test_data = {
-        "org_unit": str(org_uuid),
-        "employee": str(employee_uuids[0]),
-        "engagement_type": str(engagement_type_uuids[0]),
-        "job_function": str(job_function_uuids[0]),
+        "org_unit": org_uuid,
+        "employee": employee_uuids[0],
+        "engagement_type": engagement_type_uuids[0],
+        "job_function": job_function_uuids[0],
         "fraction": 50000,
         "validity": {
             "from": start_date.isoformat(),
@@ -812,7 +812,7 @@ async def test_create_engagement_with_extensions_fields_integrations_test(
             }
         }
         """
-    response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    response = graphapi_post(verify_query, {"uuid": uuid})
     assert response.errors is None
     assert response.data is not None
 
@@ -849,7 +849,7 @@ async def test_clear_extension_field(graphapi_post: GraphAPIPost) -> None:
           }
         }
         """
-        response = graphapi_post(verify_query, {"uuid": str(uuid)})
+        response = graphapi_post(verify_query, {"uuid": uuid})
         assert response.errors is None
         extension_3 = one(response.data["engagements"]["objects"])["current"][
             "extension_3"
@@ -873,7 +873,7 @@ async def test_clear_extension_field(graphapi_post: GraphAPIPost) -> None:
         }
         """
         response = graphapi_post(
-            mutate_query, {"uuid": str(uuid), "extension_3": extension_3}
+            mutate_query, {"uuid": uuid, "extension_3": extension_3}
         )
         assert response.errors is None
         response_uuid = UUID(response.data["engagement_update"]["uuid"])

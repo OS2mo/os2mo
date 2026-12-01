@@ -1086,8 +1086,8 @@ def test_create_itusers_engagement_and_engagements(
     response = graphapi_post(
         CREATE_ITUSER,
         variables={
-            "engagements": [str(uuid4()), str(uuid4())],
-            "engagement": str(uuid4()),
+            "engagements": [uuid4(), uuid4()],
+            "engagement": uuid4(),
         },
     )
     assert response.errors == [

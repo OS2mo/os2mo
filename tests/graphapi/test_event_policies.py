@@ -247,7 +247,7 @@ async def test_an_event_gets_the_fields_of_the_rules_matching_it(
         }
         """,
         variables={
-            "uuid": str(uuid4()),
+            "uuid": uuid4(),
             "state": {
                 "name": "Event Auditor",
                 "selectors": [{"kind": "role", "value": "event_auditor"}],

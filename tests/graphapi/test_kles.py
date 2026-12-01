@@ -57,11 +57,11 @@ async def test_create_kle_integration_test(
     kle_number_uuids = fetch_class_uuids(graphapi_post, "kle_number")
 
     test_data = {
-        "uuid": str(uuid4()),
+        "uuid": uuid4(),
         "user_key": "asd123",
-        "org_unit": str(org_uuid),
+        "org_unit": org_uuid,
         "kle_aspects": [str(u) for u in kle_aspect_uuids],
-        "kle_number": str(kle_number_uuids[0]),
+        "kle_number": kle_number_uuids[0],
         "validity": {
             "from": start_date.isoformat(),
             "to": None,
@@ -100,7 +100,7 @@ async def test_create_kle_integration_test(
         }
     """
 
-    response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    response = graphapi_post(verify_query, {"uuid": uuid})
     assert response.errors is None
     obj = one(one(response.data["kles"]["objects"])["objects"])
 
@@ -184,7 +184,7 @@ async def test_update_kle_integration_test(
             }
         }
     """
-    response = graphapi_post(query, {"uuid": str(uuid)})
+    response = graphapi_post(query, {"uuid": uuid})
 
     assert response.errors is None
 
@@ -222,7 +222,7 @@ async def test_update_kle_integration_test(
         }
     """
 
-    verify_response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    verify_response = graphapi_post(verify_query, {"uuid": uuid})
     assert verify_response.errors is None
 
     kle_objects_post_update = one(
@@ -286,7 +286,7 @@ async def test_kle_terminate_integration(
         }
     """
 
-    verify_response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    verify_response = graphapi_post(verify_query, {"uuid": uuid})
     assert verify_response.errors is None
     kle_objects_post_terminate = one(
         one(verify_response.data["kles"]["objects"])["objects"]
@@ -311,9 +311,9 @@ def test_kle_user_key_filter(
         return create_kle(
             {
                 "user_key": user_key,
-                "org_unit": str(org_unit_uuid),
-                "kle_number": str(kle_number_uuid),
-                "kle_aspects": [str(kle_aspect_uuid)],
+                "org_unit": org_unit_uuid,
+                "kle_number": kle_number_uuid,
+                "kle_aspects": [kle_aspect_uuid],
                 "validity": {"from": "2024-01-01"},
             }
         )
@@ -362,9 +362,9 @@ def test_kle_org_unit_filter(
         return create_kle(
             {
                 "user_key": user_key,
-                "org_unit": str(org_unit),
-                "kle_number": str(kle_number_uuid),
-                "kle_aspects": [str(kle_aspect_uuid)],
+                "org_unit": org_unit,
+                "kle_number": kle_number_uuid,
+                "kle_aspects": [kle_aspect_uuid],
                 "validity": {"from": "2024-01-01"},
             }
         )
@@ -388,10 +388,10 @@ def test_kle_org_unit_filter(
         assert response.data
         return {UUID(o["uuid"]) for o in response.data["kles"]["objects"]}
 
-    assert read({"org_unit": {"uuids": [str(org_unit_a)]}}) == {alpha_uuid}
-    assert read({"org_unit": {"uuids": [str(org_unit_b)]}}) == {beta_uuid}
-    assert read({"org_unit": {"uuids": [str(org_unit_a), str(org_unit_b)]}}) == {
+    assert read({"org_unit": {"uuids": [org_unit_a]}}) == {alpha_uuid}
+    assert read({"org_unit": {"uuids": [org_unit_b]}}) == {beta_uuid}
+    assert read({"org_unit": {"uuids": [org_unit_a, org_unit_b]}}) == {
         alpha_uuid,
         beta_uuid,
     }
-    assert read({"org_unit": {"uuids": [str(uuid4())]}}) == set()
+    assert read({"org_unit": {"uuids": [uuid4()]}}) == set()

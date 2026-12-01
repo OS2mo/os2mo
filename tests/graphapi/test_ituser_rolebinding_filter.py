@@ -79,8 +79,8 @@ def test_ituser_rolebinding_filter(
         {
             "user_key": "admin",
             "name": "Administrator",
-            "facet_uuid": str(role_facet),
-            "it_system_uuid": str(itsystem_uuid),
+            "facet_uuid": role_facet,
+            "it_system_uuid": itsystem_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )
@@ -88,8 +88,8 @@ def test_ituser_rolebinding_filter(
         {
             "user_key": "reader",
             "name": "Read-only",
-            "facet_uuid": str(role_facet),
-            "it_system_uuid": str(itsystem_uuid),
+            "facet_uuid": role_facet,
+            "it_system_uuid": itsystem_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )
@@ -102,24 +102,24 @@ def test_ituser_rolebinding_filter(
     bound_ituser_uuid = create_ituser(
         {
             "user_key": "bound",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )
     create_ituser(
         {
             "user_key": "unbound",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )
     create_rolebinding(
         {
             "user_key": "bound_admin",
-            "ituser": str(bound_ituser_uuid),
-            "role": str(admin_class_uuid),
+            "ituser": bound_ituser_uuid,
+            "role": admin_class_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )

@@ -140,9 +140,9 @@ async def test_create_integration(graphapi_post: GraphAPIPost):
     """Integration test for create address."""
     test_data = {
         "value": "0a3f50a0-23c9-32b8-e044-0003ba298018",
-        "address_type": str(addr_type_orgunit_address),
-        "visibility": str(visibility_uuid_public),
-        "org_unit": str(org_unit_l1),
+        "address_type": addr_type_orgunit_address,
+        "visibility": visibility_uuid_public,
+        "org_unit": org_unit_l1,
         "validity": {
             "from": "2021-01-01T00:00:00+01:00",
             "to": None,
@@ -170,7 +170,7 @@ async def test_create_integration(graphapi_post: GraphAPIPost):
     verify_response = graphapi_post(
         verify_query,
         {
-            "uuid": str(test_data_uuid_new),
+            "uuid": test_data_uuid_new,
         },
     )
 
@@ -583,7 +583,7 @@ def test_address_resolver_supplementary_city(
             "user_key": "AdressePostEmployee",
             "scope": "DAR",
             "name": "Postadresse",
-            "facet_uuid": str(employee_address_type_facet),
+            "facet_uuid": employee_address_type_facet,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -599,9 +599,9 @@ def test_address_resolver_supplementary_city(
     }
     """
     input = {
-        "address_type": str(post_address_class),
+        "address_type": post_address_class,
         "value": value,
-        "person": str(person_uuid),
+        "person": person_uuid,
         "validity": {"from": "2000-01-01T00:00:00Z"},
     }
     response = graphapi_post(create_address_mutation, variables={"input": input})
@@ -693,9 +693,9 @@ def test_address_resolver_dar_lookup_failure(
 ) -> None:
     create_address(
         {
-            "address_type": str(adresse_post_employee_class),
+            "address_type": adresse_post_employee_class,
             "value": CURRENT_DAR_UUID,
-            "person": str(person),
+            "person": person,
             "validity": {"from": "2000-01-01T00:00:00Z"},
         }
     )
@@ -761,9 +761,9 @@ async def test_address_resolver_unknown_dar_uuid(
 ) -> None:
     create_address(
         {
-            "address_type": str(adresse_post_employee_class),
+            "address_type": adresse_post_employee_class,
             "value": CURRENT_DAR_UUID,
-            "person": str(person),
+            "person": person,
             "validity": {"from": "2000-01-01T00:00:00Z"},
         }
     )

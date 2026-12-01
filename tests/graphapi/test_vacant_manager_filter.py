@@ -172,10 +172,10 @@ async def test_vacant_manager_inherit(
     person = create_person()
     create_engagement(
         {
-            "person": str(person),
-            "org_unit": str(child),
-            "engagement_type": str(uuid4()),
-            "job_function": str(uuid4()),
+            "person": person,
+            "org_unit": child,
+            "engagement_type": uuid4(),
+            "job_function": uuid4(),
             "validity": {"from": "1970-01-01T00:00:00Z"},
         }
     )

@@ -64,9 +64,9 @@ def create_owner(graphapi_post: GraphAPIPost) -> CreateOwner:
     ) -> UUID:
         assert person or org_unit
         input = {
-            "owner": str(owner),
-            "person": str(person) if person is not None else None,
-            "org_unit": str(org_unit) if org_unit is not None else None,
+            "owner": owner,
+            "person": person,
+            "org_unit": org_unit,
             # The rest doesn't matter
             "validity": {
                 "from": "2010-01-01",
@@ -133,8 +133,8 @@ class CreateEngagement(Protocol):
 async def create_engagement(graphapi_post: GraphAPIPost) -> CreateEngagement:
     def _create_engagement(person: UUID, org_unit: UUID) -> UUID:
         input = {
-            "person": str(person),
-            "org_unit": str(org_unit),
+            "person": person,
+            "org_unit": org_unit,
             # The rest doesn't matter
             "engagement_type": "06f95678-166a-455a-a2ab-121a8d92ea23",
             "job_function": "4311e351-6a3c-4e7e-ae60-8a3b2938fbd6",
@@ -168,9 +168,9 @@ class UpdateEngagement(Protocol):
 async def update_engagement(graphapi_post: GraphAPIPost) -> UpdateEngagement:
     def _update_engagement(uuid: UUID, person: UUID, org_unit: UUID) -> UUID:
         input = {
-            "uuid": str(uuid),
-            "person": str(person),
-            "org_unit": str(org_unit),
+            "uuid": uuid,
+            "person": person,
+            "org_unit": org_unit,
             # The rest doesn't matter
             "engagement_type": "06f95678-166a-455a-a2ab-121a8d92ea23",
             "job_function": "4311e351-6a3c-4e7e-ae60-8a3b2938fbd6",
@@ -340,25 +340,25 @@ async def test_update_rolebinding(
         {
             "user_key": "admin",
             "name": "Administrator",
-            "facet_uuid": str(role_facet),
-            "it_system_uuid": str(itsystem),
+            "facet_uuid": role_facet,
+            "it_system_uuid": itsystem,
             "validity": {"from": "2010-01-01"},
         }
     )
     ituser = create_ituser(
         {
             "user_key": "bob",
-            "itsystem": str(itsystem),
-            "person": str(bob),
+            "itsystem": itsystem,
+            "person": bob,
             "validity": {"from": "2010-01-01"},
         }
     )
     rolebinding = create_rolebinding(
         {
             "user_key": "old_admin",
-            "ituser": str(ituser),
-            "role": str(role),
-            "org_unit": str(old_org_unit),
+            "ituser": ituser,
+            "role": role,
+            "org_unit": old_org_unit,
             "validity": {"from": "2010-01-01"},
         }
     )
@@ -374,9 +374,9 @@ async def test_update_rolebinding(
     with expectation:
         update_rolebinding(
             {
-                "uuid": str(rolebinding),
-                "ituser": str(ituser),
-                "org_unit": str(new_org_unit),
+                "uuid": rolebinding,
+                "ituser": ituser,
+                "org_unit": new_org_unit,
                 "validity": {"from": "2010-01-01"},
             }
         )
@@ -476,12 +476,12 @@ async def test_owner_with_input_list(
             "date": "2026-05-19",
             "input": [
                 {
-                    "org_unit": str(new_org_unit),
+                    "org_unit": new_org_unit,
                     "uuid": engagement1,
                     "validity": {"from": "2026-05-19"},
                 },
                 {
-                    "org_unit": str(new_org_unit),
+                    "org_unit": new_org_unit,
                     "uuid": engagement2,
                     "validity": {"from": "2026-05-19"},
                 },
@@ -520,12 +520,12 @@ async def test_owner_with_input_list(
             "date": "2026-05-19",
             "input": [
                 {
-                    "org_unit": str(old_org_unit),
+                    "org_unit": old_org_unit,
                     "uuid": engagement1,
                     "validity": {"from": "2026-05-20"},
                 },
                 {
-                    "org_unit": str(unowned_org_unit),
+                    "org_unit": unowned_org_unit,
                     "uuid": engagement2,
                     "validity": {"from": "2026-05-20"},
                 },

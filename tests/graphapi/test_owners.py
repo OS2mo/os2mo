@@ -280,7 +280,7 @@ async def test_create_owner_integration_test(
     """
 
     verify_response = graphapi_post(
-        verify_query, {"uuid": str(mutation_response.data["owner_create"]["uuid"])}
+        verify_query, {"uuid": mutation_response.data["owner_create"]["uuid"]}
     )
     assert verify_response.errors is None
 
@@ -406,7 +406,7 @@ async def test_update_owner_integration_test(
             }
         }
     """
-    response = graphapi_post(query, {"uuid": str(uuid)})
+    response = graphapi_post(query, {"uuid": uuid})
 
     assert response.errors is None
 
@@ -427,7 +427,7 @@ async def test_update_owner_integration_test(
 
     assert mutation_response.errors is None
 
-    verify_response = graphapi_post(query, {"uuid": str(uuid)})
+    verify_response = graphapi_post(query, {"uuid": uuid})
     assert verify_response.errors is None
 
     owner_objects_post_update = one(
@@ -488,7 +488,7 @@ async def test_owner_terminate_integration_test(
         }
     """
 
-    verify_response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    verify_response = graphapi_post(verify_query, {"uuid": uuid})
     assert verify_response.errors is None
     owner_objects_post_terminate = one(
         one(verify_response.data["owners"]["objects"])["objects"]
@@ -509,21 +509,21 @@ def test_owner_user_key_filter(
     alpha_uuid = create_owner(
         {
             "user_key": "alpha",
-            "person": str(person_uuid),
+            "person": person_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )
     beta_uuid = create_owner(
         {
             "user_key": "beta",
-            "person": str(person_uuid),
+            "person": person_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )
     gamma_uuid = create_owner(
         {
             "user_key": "gamma",
-            "person": str(person_uuid),
+            "person": person_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )
@@ -576,11 +576,9 @@ async def test_owner_triggers(
 
     unit = create_org_unit("unit")
     on_unit = create_owner(
-        {"owner": str(alice), "org_unit": str(unit), "validity": {"from": "2020-01-01"}}
+        {"owner": alice, "org_unit": unit, "validity": {"from": "2020-01-01"}}
     )
-    create_owner(
-        {"owner": str(alice), "person": str(bob), "validity": {"from": "2020-01-01"}}
-    )
+    create_owner({"owner": alice, "person": bob, "validity": {"from": "2020-01-01"}})
     response = graphapi_post(
         """
         mutation UpdateOwner($input: OwnerUpdateInput!) {

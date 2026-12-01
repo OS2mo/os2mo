@@ -165,7 +165,7 @@ async def test_integration_create_class(graphapi_post: GraphAPIPost) -> None:
     """
     query_response = graphapi_post(
         query=query_query,
-        variables={"uuid": str(response_uuid)},
+        variables={"uuid": response_uuid},
     )
 
     assert query_response.errors is None
@@ -519,7 +519,7 @@ async def test_terminate_class(graphapi_post) -> None:
     """
     response = graphapi_post(
         mutation,
-        {"input": {"uuid": str(class_to_terminate), "to": "1990-01-01"}},
+        {"input": {"uuid": class_to_terminate, "to": "1990-01-01"}},
     )
     assert response.errors is None
     assert response.data
@@ -993,10 +993,10 @@ def owned_class_setup(
     )
     class_uuid = create_class(
         {
-            "facet_uuid": str(facet_uuid),
+            "facet_uuid": facet_uuid,
             "user_key": "owned_class",
             "name": "Owned Class",
-            "owner": str(owner_uuid),
+            "owner": owner_uuid,
             "validity": {"from": "2010-02-03"},
         }
     )
@@ -1019,7 +1019,7 @@ async def test_class_update_clears_owner_via_null(
     owner_uuid = owned_class_setup["owner_uuid"]
 
     def read_owner() -> str | None:
-        response = graphapi_post(CLASS_OWNER_QUERY, variables={"uuid": str(class_uuid)})
+        response = graphapi_post(CLASS_OWNER_QUERY, variables={"uuid": class_uuid})
         assert response.errors is None
         return one(response.data["classes"]["objects"])["current"]["owner"]
 
@@ -1027,9 +1027,9 @@ async def test_class_update_clears_owner_via_null(
 
     update_class(
         {
-            "uuid": str(class_uuid),
+            "uuid": class_uuid,
             "owner": None,
-            "facet_uuid": str(owned_class_setup["facet_uuid"]),
+            "facet_uuid": owned_class_setup["facet_uuid"],
             "user_key": "owned_class",
             "name": "Owned Class",
             "validity": {"from": "2010-02-03"},
@@ -1063,7 +1063,7 @@ async def test_class_owner_filter_include_none_after_clearing(
               }
             }
             """,
-            variables={"owner": [str(owner_uuid)], "include_none": include_none},
+            variables={"owner": [owner_uuid], "include_none": include_none},
         )
         assert response.errors is None
         return {obj["uuid"] for obj in response.data["classes"]["objects"]}
@@ -1072,9 +1072,9 @@ async def test_class_owner_filter_include_none_after_clearing(
 
     update_class(
         {
-            "uuid": str(class_uuid),
+            "uuid": class_uuid,
             "owner": None,
-            "facet_uuid": str(owned_class_setup["facet_uuid"]),
+            "facet_uuid": owned_class_setup["facet_uuid"],
             "user_key": "owned_class",
             "name": "Owned Class",
             "validity": {"from": "2010-02-03"},
@@ -1110,7 +1110,7 @@ async def test_class_owner_response(
               }
             }
             """,
-            variables={"uuid": str(class_uuid)},
+            variables={"uuid": class_uuid},
         )
         assert response.errors is None
         return one(response.data["classes"]["objects"])["current"]["owner_response"]
@@ -1121,7 +1121,7 @@ async def test_class_owner_response(
 
     unowned_uuid = create_class(
         {
-            "facet_uuid": str(owned_class_setup["facet_uuid"]),
+            "facet_uuid": owned_class_setup["facet_uuid"],
             "user_key": "unowned_class",
             "name": "Unowned Class",
             "validity": {"from": "2010-02-03"},
@@ -1243,7 +1243,7 @@ def test_class_user_key_filter(
             {
                 "user_key": user_key,
                 "name": user_key,
-                "facet_uuid": str(facet_uuid),
+                "facet_uuid": facet_uuid,
                 "validity": {"from": "2024-01-01"},
             }
         )

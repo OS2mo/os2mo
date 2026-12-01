@@ -67,12 +67,12 @@ async def test_create_ituser_employee_integration_test(
     start_date = employee_from
 
     test_data = {
-        "uuid": str(uuid4()),
+        "uuid": uuid4(),
         "user_key": "ituser_key",
-        "itsystem": str(itsystem_uuids[0]),
-        "person": str(employee_uuid),
+        "itsystem": itsystem_uuids[0],
+        "person": employee_uuid,
         "org_unit": None,
-        "engagement": str(uuid4()),
+        "engagement": uuid4(),
         "validity": {
             "from": start_date.isoformat(),
             "to": None,
@@ -108,7 +108,7 @@ async def test_create_ituser_employee_integration_test(
             }
         }
     """
-    response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    response = graphapi_post(verify_query, {"uuid": uuid})
     assert response.errors is None
     assert response.data is not None
     obj = one(one(response.data["itusers"]["objects"])["objects"])
@@ -134,11 +134,11 @@ async def test_create_ituser_org_unit_integration_test(
     start_date = org_unit_from
 
     test_data = {
-        "uuid": str(uuid4()),
+        "uuid": uuid4(),
         "user_key": "org_ituser_key",
-        "itsystem": str(itsystem_uuids[0]),
+        "itsystem": itsystem_uuids[0],
         "person": None,
-        "org_unit": str(org_unit_uuid),
+        "org_unit": org_unit_uuid,
         "engagement": None,
         "validity": {
             "from": start_date.isoformat(),
@@ -175,7 +175,7 @@ async def test_create_ituser_org_unit_integration_test(
             }
         }
     """
-    response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    response = graphapi_post(verify_query, {"uuid": uuid})
     assert response.errors is None
     assert response.data is not None
 
@@ -453,24 +453,24 @@ def test_it_user_user_key_filter(
     alpha_uuid = create_ituser(
         {
             "user_key": "alpha",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )
     beta_uuid = create_ituser(
         {
             "user_key": "beta",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )
     gamma_uuid = create_ituser(
         {
             "user_key": "gamma",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )
@@ -521,8 +521,8 @@ def test_terminate_ituser_blocked_by_active_rolebinding(
         {
             "user_key": "admin",
             "name": "Administrator",
-            "facet_uuid": str(role_facet),
-            "it_system_uuid": str(itsystem_uuid),
+            "facet_uuid": role_facet,
+            "it_system_uuid": itsystem_uuid,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -535,15 +535,15 @@ def test_terminate_ituser_blocked_by_active_rolebinding(
     ituser_uuid = create_ituser(
         {
             "user_key": "testuser",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "validity": {"from": "1970-01-01"},
         }
     )
     rolebinding_uuid = create_rolebinding(
         {
-            "ituser": str(ituser_uuid),
-            "role": str(admin_class_uuid),
+            "ituser": ituser_uuid,
+            "role": admin_class_uuid,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -558,7 +558,7 @@ def test_terminate_ituser_blocked_by_active_rolebinding(
     """
     response = graphapi_post(
         terminate_mutation,
-        {"input": {"uuid": str(ituser_uuid), "to": "2000-01-01"}},
+        {"input": {"uuid": ituser_uuid, "to": "2000-01-01"}},
     )
     assert response.errors is not None
     assert (
@@ -571,7 +571,7 @@ def test_terminate_ituser_blocked_by_active_rolebinding(
         terminate_mutation,
         {
             "input": {
-                "uuid": str(ituser_uuid),
+                "uuid": ituser_uuid,
                 "from": "1990-01-01",
                 "to": "2000-01-01",
             }
@@ -593,14 +593,14 @@ def test_terminate_ituser_blocked_by_active_rolebinding(
     """
     response = graphapi_post(
         terminate_rolebinding_mutation,
-        {"input": {"uuid": str(rolebinding_uuid), "to": "1980-01-01"}},
+        {"input": {"uuid": rolebinding_uuid, "to": "1980-01-01"}},
     )
     assert response.errors is None
 
     # Now terminating the IT user should succeed (after the rolebinding has ended)
     response = graphapi_post(
         terminate_mutation,
-        {"input": {"uuid": str(ituser_uuid), "to": "2000-01-01"}},
+        {"input": {"uuid": ituser_uuid, "to": "2000-01-01"}},
     )
     assert response.errors is None
     assert response.data["ituser_terminate"]["uuid"] == str(ituser_uuid)
@@ -616,8 +616,8 @@ def test_it_user_uniqueness_includes_external_id(
     """IT-users identical except for external_id may co-exist."""
     shared = {
         "user_key": "lalbj",
-        "itsystem": str(ldap_itsystem),
-        "person": str(alice),
+        "itsystem": ldap_itsystem,
+        "person": alice,
         "validity": {"from": "2024-01-01"},
     }
 

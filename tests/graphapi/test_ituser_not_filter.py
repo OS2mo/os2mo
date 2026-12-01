@@ -94,8 +94,8 @@ def test_ituser_not_filter(
         create_ituser(
             {
                 "user_key": user_key,
-                "itsystem": str(itsystem),
-                "person": str(person),
+                "itsystem": itsystem,
+                "person": person,
                 "validity": validity,
             }
         )

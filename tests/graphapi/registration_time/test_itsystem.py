@@ -210,7 +210,7 @@ def test_read_itsystem_registrations(
     # Update our itsystem creating another registration
     update_uuid = update_itsystem(
         {
-            "uuid": str(itsystem_uuid),
+            "uuid": itsystem_uuid,
             "name": "Azure Active Directory",
             "user_key": user_key,
             "validity": {
@@ -317,7 +317,7 @@ def test_pagination_with_registration_time(
     # These updates create a new registration to 'hide' the create one
     update_itsystem(
         {
-            "uuid": str(itsystem1_uuid),
+            "uuid": itsystem1_uuid,
             "name": "Updated First IT System",
             "user_key": "first_it",
             "validity": {
@@ -328,7 +328,7 @@ def test_pagination_with_registration_time(
     )
     update_itsystem(
         {
-            "uuid": str(itsystem2_uuid),
+            "uuid": itsystem2_uuid,
             "name": "Updated Second IT System",
             "user_key": "second_it",
             "validity": {
@@ -445,7 +445,7 @@ def test_different_registration_times_via_aliassing(
 
     update_itsystem(
         {
-            "uuid": str(itsystem_uuid),
+            "uuid": itsystem_uuid,
             "name": "Beta",
             "user_key": user_key,
             "validity": {
@@ -458,7 +458,7 @@ def test_different_registration_times_via_aliassing(
 
     update_itsystem(
         {
-            "uuid": str(itsystem_uuid),
+            "uuid": itsystem_uuid,
             "name": "Gamma",
             "user_key": user_key,
             "validity": {
@@ -573,7 +573,7 @@ def temporally_spread_itsystems_data(
 
     update_itsystem(
         {
-            "uuid": str(itsystem1_uuid),
+            "uuid": itsystem1_uuid,
             "name": "Updated",
             "user_key": itsystem1_user_key,
             "validity": {
@@ -586,7 +586,7 @@ def temporally_spread_itsystems_data(
 
     update_itsystem(
         {
-            "uuid": str(itsystem2_uuid),
+            "uuid": itsystem2_uuid,
             "name": "Updated",
             "user_key": itsystem2_user_key,
             "validity": {

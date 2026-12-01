@@ -134,7 +134,7 @@ def test_registration_filter_class(
     facet_uuid = create_facet({"user_key": "f", "validity": {"from": "2000-01-01"}})
     uuid = create_class(
         {
-            "facet_uuid": str(facet_uuid),
+            "facet_uuid": facet_uuid,
             "user_key": "c",
             "name": "C",
             "validity": {"from": "2000-01-01"},
@@ -222,8 +222,8 @@ def test_registration_filter_ituser(
     uuid = create_ituser(
         {
             "user_key": "u",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "validity": {"from": "2000-01-01"},
         }
     )
@@ -269,7 +269,7 @@ def test_registration_filter_address(
     )
     address_type_uuid = create_class(
         {
-            "facet_uuid": str(facet_uuid),
+            "facet_uuid": facet_uuid,
             "user_key": "email",
             "name": "Email",
             "scope": "EMAIL",
@@ -279,8 +279,8 @@ def test_registration_filter_address(
     person_uuid = create_person(None)
     uuid = create_address(
         {
-            "address_type": str(address_type_uuid),
-            "person": str(person_uuid),
+            "address_type": address_type_uuid,
+            "person": person_uuid,
             "value": "home@example.org",
             "validity": {"from": "2000-01-01"},
         }
@@ -324,10 +324,10 @@ def test_registration_filter_engagement(
     org_unit_uuid = create_org_unit("unit", None)
     uuid = create_engagement(
         {
-            "org_unit": str(org_unit_uuid),
-            "person": str(person_uuid),
-            "engagement_type": str(uuid4()),
-            "job_function": str(uuid4()),
+            "org_unit": org_unit_uuid,
+            "person": person_uuid,
+            "engagement_type": uuid4(),
+            "job_function": uuid4(),
             "validity": {"from": "2000-01-01"},
         }
     )
@@ -370,9 +370,9 @@ def test_registration_filter_association(
     org_unit_uuid = create_org_unit("unit", None)
     uuid = create_association(
         {
-            "org_unit": str(org_unit_uuid),
-            "employee": str(person_uuid),
-            "association_type": str(uuid4()),
+            "org_unit": org_unit_uuid,
+            "employee": person_uuid,
+            "association_type": uuid4(),
             "validity": {"from": "2000-01-01"},
         }
     )
@@ -452,9 +452,9 @@ def test_registration_filter_kle(
     uuid = create_kle(
         {
             "user_key": "k",
-            "org_unit": str(org_unit_uuid),
-            "kle_number": str(uuid4()),
-            "kle_aspects": [str(uuid4())],
+            "org_unit": org_unit_uuid,
+            "kle_number": uuid4(),
+            "kle_aspects": [uuid4()],
             "validity": {"from": "2000-01-01"},
         }
     )
@@ -498,18 +498,18 @@ def test_registration_filter_leave(
     org_unit_uuid = create_org_unit("unit", None)
     engagement_uuid = create_engagement(
         {
-            "org_unit": str(org_unit_uuid),
-            "person": str(person_uuid),
-            "engagement_type": str(uuid4()),
-            "job_function": str(uuid4()),
+            "org_unit": org_unit_uuid,
+            "person": person_uuid,
+            "engagement_type": uuid4(),
+            "job_function": uuid4(),
             "validity": {"from": "2000-01-01"},
         }
     )
     uuid = create_leave(
         {
-            "person": str(person_uuid),
-            "engagement": str(engagement_uuid),
-            "leave_type": str(uuid4()),
+            "person": person_uuid,
+            "engagement": engagement_uuid,
+            "leave_type": uuid4(),
             "validity": {"from": "2000-01-01"},
         }
     )
@@ -558,8 +558,8 @@ def test_registration_filter_rolebinding(
         {
             "user_key": "admin",
             "name": "Administrator",
-            "facet_uuid": str(role_facet),
-            "it_system_uuid": str(itsystem_uuid),
+            "facet_uuid": role_facet,
+            "it_system_uuid": itsystem_uuid,
             "validity": {"from": "2000-01-01"},
         }
     )
@@ -567,16 +567,16 @@ def test_registration_filter_rolebinding(
     ituser_uuid = create_ituser(
         {
             "user_key": "u",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "validity": {"from": "2000-01-01"},
         }
     )
     uuid = create_rolebinding(
         {
             "user_key": "rb",
-            "ituser": str(ituser_uuid),
-            "role": str(role_class_uuid),
+            "ituser": ituser_uuid,
+            "role": role_class_uuid,
             "validity": {"from": "2000-01-01"},
         }
     )

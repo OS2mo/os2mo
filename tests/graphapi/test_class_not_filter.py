@@ -89,7 +89,7 @@ def test_class_not_filter(
             {
                 "user_key": user_key,
                 "name": user_key,
-                "facet_uuid": str(facet),
+                "facet_uuid": facet,
                 "validity": validity,
             }
         )

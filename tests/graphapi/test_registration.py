@@ -63,7 +63,7 @@ async def test_writing_registration(graphapi_post) -> None:
             "input": {
                 "uuid": uuid,
                 "validity": {"from": "2050-01-01"},
-                "name": str(uuid4()),
+                "name": uuid4(),
             }
         },
     )

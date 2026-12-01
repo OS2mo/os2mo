@@ -46,8 +46,8 @@ def test_it_user_binding_type_round_trip(
     ituser_uuid = create_ituser(
         {
             "user_key": "ada",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "validity": {"from": "2024-01-01"},
             **binding_type_input,
         }
@@ -64,7 +64,7 @@ def test_it_user_binding_type_round_trip(
             }
         }
     """
-    response = graphapi_post(read_query, {"uuid": str(ituser_uuid)})
+    response = graphapi_post(read_query, {"uuid": ituser_uuid})
     assert response.errors is None
     assert response.data is not None
     obj = one(response.data["itusers"]["objects"])
@@ -184,8 +184,8 @@ def test_it_user_binding_type_update(
     ituser_uuid = create_ituser(
         {
             "user_key": "alan",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "binding_type": "initial",
             "validity": {"from": "2024-01-01"},
         }
@@ -201,7 +201,7 @@ def test_it_user_binding_type_update(
         """,
         variables={
             "input": {
-                "uuid": str(ituser_uuid),
+                "uuid": ituser_uuid,
                 "validity": {"from": "2025-01-01"},
                 **update_binding_type_input,
             }
@@ -221,7 +221,7 @@ def test_it_user_binding_type_update(
             }
         }
     """
-    response = graphapi_post(read_query, {"uuid": str(ituser_uuid)})
+    response = graphapi_post(read_query, {"uuid": ituser_uuid})
     assert response.errors is None
     assert response.data is not None
     obj = one(response.data["itusers"]["objects"])
@@ -292,8 +292,8 @@ def test_it_user_binding_type_filter(
         return create_ituser(
             {
                 "user_key": user_key,
-                "itsystem": str(itsystem_uuid),
-                "person": str(person_uuid),
+                "itsystem": itsystem_uuid,
+                "person": person_uuid,
                 "validity": {"from": "2024-01-01"},
                 **extra,
             }
@@ -371,8 +371,8 @@ def test_it_user_extension_update(
     ituser_uuid = create_ituser(
         {
             "user_key": "knuth",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "external_id": "ext-1",
             "binding_type": "bt-1",
             "validity": {"from": "2024-01-01"},
@@ -387,7 +387,7 @@ def test_it_user_extension_update(
                 }
             }
         """,
-        variables={"input": {"uuid": str(ituser_uuid), **update}},
+        variables={"input": {"uuid": ituser_uuid, **update}},
     )
     assert update_response.errors is None
 
@@ -404,7 +404,7 @@ def test_it_user_extension_update(
             }
         }
     """
-    response = graphapi_post(read_query, {"uuid": str(ituser_uuid)})
+    response = graphapi_post(read_query, {"uuid": ituser_uuid})
     assert response.errors is None
     assert response.data is not None
     obj = one(response.data["itusers"]["objects"])

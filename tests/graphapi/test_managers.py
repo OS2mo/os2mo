@@ -161,13 +161,13 @@ async def test_create_manager_integration_test(
     responsibility_uuids = fetch_class_uuids(graphapi_post, "responsibility")
 
     test_data = {
-        "uuid": str(uuid4()),
+        "uuid": uuid4(),
         "user_key": "asd123",
-        "person": str(employee_uuid),
+        "person": employee_uuid,
         "responsibility": [str(u) for u in responsibility_uuids],
-        "org_unit": str(org_uuids[0]),
-        "manager_type": str(manager_type_uuids[0]),
-        "manager_level": str(manager_level_uuids[0]),
+        "org_unit": org_uuids[0],
+        "manager_type": manager_type_uuids[0],
+        "manager_level": manager_level_uuids[0],
         "validity": {
             "from": start_date.isoformat(),
             "to": None,
@@ -208,7 +208,7 @@ async def test_create_manager_integration_test(
         }
     """
 
-    response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    response = graphapi_post(verify_query, {"uuid": uuid})
     assert response.errors is None
     assert response.data is not None
     obj = one(one(response.data["managers"]["objects"])["objects"])
@@ -312,7 +312,7 @@ async def test_update_manager_integration_test(
             }
         }
     """
-    response = graphapi_post(query, {"uuid": str(uuid)})
+    response = graphapi_post(query, {"uuid": uuid})
     assert response.errors is None
 
     pre_update_manager = one(one(response.data["managers"]["objects"])["objects"])
@@ -351,7 +351,7 @@ async def test_update_manager_integration_test(
         }
     """
 
-    verify_response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    verify_response = graphapi_post(verify_query, {"uuid": uuid})
     assert verify_response.errors is None
 
     manager_objects_post_update = one(
@@ -392,7 +392,7 @@ async def read_manager_validities(
           }
         }
     """
-    query_response = graphapi_post(query, {"uuid": str(uuid)})
+    query_response = graphapi_post(query, {"uuid": uuid})
     assert query_response.errors is None
     manager_validities = one(query_response.data["managers"]["objects"])
     return manager_validities["objects"]
@@ -545,14 +545,14 @@ def test_inherit_current_org_units_filter(
 @pytest.mark.integration_test
 @pytest.mark.usefixtures("fixture_db")
 def test_inherit_non_existent(graphapi_post: GraphAPIPost) -> None:
-    managers = read_managers(graphapi_post, {"org_unit": {"uuids": [str(uuid4())]}})
+    managers = read_managers(graphapi_post, {"org_unit": {"uuids": [uuid4()]}})
     assert managers == []
 
 
 @pytest.mark.integration_test
 @pytest.mark.usefixtures("fixture_db")
 def test_inherit_non_existent_org_units_filter(graphapi_post: GraphAPIPost) -> None:
-    managers = read_managers(graphapi_post, {"org_units": [str(uuid4())]})
+    managers = read_managers(graphapi_post, {"org_units": [uuid4()]})
     assert managers == []
 
 
@@ -661,8 +661,7 @@ def test_inherit_multi_equals_union_of_singles(
     )
     singles = set(
         collapse(
-            read_managers(graphapi_post, {"org_unit": {"uuids": [str(u)]}})
-            for u in starts
+            read_managers(graphapi_post, {"org_unit": {"uuids": [u]}}) for u in starts
         )
     )
     assert multi == singles
@@ -673,7 +672,7 @@ def test_inherit_multi_equals_union_of_singles(
 def test_inherit_requires_org_unit_filter(graphapi_post: GraphAPIPost) -> None:
     """Test that inherit requires an org-unit filter."""
     with pytest.raises(ValueError) as exc_info:
-        read_managers(graphapi_post, {"uuids": [str(uuid4())]})
+        read_managers(graphapi_post, {"uuids": [uuid4()]})
     assert "The inherit flag requires an organizational unit filter" in str(
         exc_info.value
     )
@@ -750,7 +749,7 @@ def test_org_unit_exclude(graphapi_post: GraphAPIPost) -> None:
 @pytest.mark.integration_test
 @pytest.mark.usefixtures("fixture_db")
 def test_org_unit_inherit_non_existent(graphapi_post: GraphAPIPost) -> None:
-    managers = read_org_units_managers(graphapi_post, {"uuids": [str(uuid4())]})
+    managers = read_org_units_managers(graphapi_post, {"uuids": [uuid4()]})
     assert managers == []
 
 
@@ -825,7 +824,7 @@ def test_engagement_inherit_current(graphapi_post: GraphAPIPost) -> None:
 def test_engagement_inherit_current_but_filtered(graphapi_post: GraphAPIPost) -> None:
     engagement = "301a906b-ef51-4d5c-9c77-386fb8410459"
     managers = read_engagement_managers(
-        graphapi_post, {"uuids": engagement}, {"employee": {"uuids": [str(uuid4())]}}
+        graphapi_post, {"uuids": engagement}, {"employee": {"uuids": [uuid4()]}}
     )
     assert managers == []
 
@@ -833,7 +832,7 @@ def test_engagement_inherit_current_but_filtered(graphapi_post: GraphAPIPost) ->
 @pytest.mark.integration_test
 @pytest.mark.usefixtures("fixture_db")
 def test_engagement_inherit_non_existent(graphapi_post: GraphAPIPost) -> None:
-    managers = read_engagement_managers(graphapi_post, {"uuids": [str(uuid4())]})
+    managers = read_engagement_managers(graphapi_post, {"uuids": [uuid4()]})
     assert managers == []
 
 
@@ -858,11 +857,11 @@ def test_manager_user_key_filter(
             {
                 "input": {
                     "user_key": user_key,
-                    "manager_level": str(uuid4()),
-                    "manager_type": str(uuid4()),
+                    "manager_level": uuid4(),
+                    "manager_type": uuid4(),
                     "responsibility": [],
-                    "org_unit": str(org_unit_uuid),
-                    "person": str(person_uuid),
+                    "org_unit": org_unit_uuid,
+                    "person": person_uuid,
                     "validity": {"from": "2024-01-01"},
                 }
             },
@@ -911,10 +910,10 @@ def test_manager_engagement_filter(
     def make_engagement() -> UUID:
         return create_engagement(
             {
-                "engagement_type": str(uuid4()),
-                "job_function": str(uuid4()),
-                "org_unit": str(org_unit_uuid),
-                "person": str(person_uuid),
+                "engagement_type": uuid4(),
+                "job_function": uuid4(),
+                "org_unit": org_unit_uuid,
+                "person": person_uuid,
                 "validity": {"from": "2024-01-01"},
             }
         )
@@ -928,12 +927,12 @@ def test_manager_engagement_filter(
             """,
             {
                 "input": {
-                    "manager_level": str(uuid4()),
-                    "manager_type": str(uuid4()),
+                    "manager_level": uuid4(),
+                    "manager_type": uuid4(),
                     "responsibility": [],
-                    "org_unit": str(org_unit_uuid),
-                    "person": str(person_uuid),
-                    "engagement": str(engagement) if engagement else None,
+                    "org_unit": org_unit_uuid,
+                    "person": person_uuid,
+                    "engagement": engagement,
                     "validity": {"from": "2024-01-01"},
                 }
             },
@@ -963,9 +962,10 @@ def test_manager_engagement_filter(
         return {UUID(o["uuid"]) for o in response.data["managers"]["objects"]}
 
     assert read({}) == {manager_alpha, manager_beta, manager_none}
-    assert read({"engagement": {"uuids": [str(engagement_alpha)]}}) == {manager_alpha}
-    assert read({"engagement": {"uuids": [str(engagement_beta)]}}) == {manager_beta}
-    assert read(
-        {"engagement": {"uuids": [str(engagement_alpha), str(engagement_beta)]}}
-    ) == {manager_alpha, manager_beta}
-    assert read({"engagement": {"uuids": [str(uuid4())]}}) == set()
+    assert read({"engagement": {"uuids": [engagement_alpha]}}) == {manager_alpha}
+    assert read({"engagement": {"uuids": [engagement_beta]}}) == {manager_beta}
+    assert read({"engagement": {"uuids": [engagement_alpha, engagement_beta]}}) == {
+        manager_alpha,
+        manager_beta,
+    }
+    assert read({"engagement": {"uuids": [uuid4()]}}) == set()

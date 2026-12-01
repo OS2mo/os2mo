@@ -69,7 +69,7 @@ def org_unit_with_address(
     )
     address_type_uuid = create_class(
         {
-            "facet_uuid": str(facet_uuid),
+            "facet_uuid": facet_uuid,
             "user_key": "email",
             "name": "Email",
             "scope": "EMAIL",
@@ -78,8 +78,8 @@ def org_unit_with_address(
     )
     create_address(
         {
-            "address_type": str(address_type_uuid),
-            "org_unit": str(org_unit_uuid),
+            "address_type": address_type_uuid,
+            "org_unit": org_unit_uuid,
             "value": "unit@example.org",
             "validity": {"from": "2000-01-01"},
         }

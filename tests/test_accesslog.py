@@ -135,7 +135,7 @@ async def test_access_log_reads_the_model_it_logged(
           }
         }
         """,
-        {"uuid": str(itsystem)},
+        {"uuid": itsystem},
     )
     assert response.errors is None
     assert response.data
@@ -348,8 +348,9 @@ async def test_access_log_filters(
         )
     if "models" in filter_object:
         expected = filter(
-            lambda x: AccessLogModel(x["class_name"]).name
-            in set(filter_object["models"]),
+            lambda x: (
+                AccessLogModel(x["class_name"]).name in set(filter_object["models"])
+            ),
             expected,
         )
     expected = list(expected)

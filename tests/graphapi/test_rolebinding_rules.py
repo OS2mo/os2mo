@@ -71,7 +71,7 @@ NURSES = (
 def rule(graphapi_post: GraphAPIPost, role: UUID) -> UUID:
     response = graphapi_post(
         CREATE_RULE,
-        {"input": {"name": "nurses", "role": str(role), "expression": NURSES}},
+        {"input": {"name": "nurses", "role": role, "expression": NURSES}},
     )
     assert response.errors is None
     assert response.data
@@ -93,8 +93,8 @@ def test_create_update_and_delete_rule(
         "name": "nurses",
         "expression": NURSES,
         "active": True,
-        "role": {"uuid": str(role)},
-        "actor": {"uuid": str(BRUCE_UUID)},
+        "role": {"uuid": role},
+        "actor": {"uuid": BRUCE_UUID},
     }
     response = graphapi_post(READ_RULES)
     assert response.errors is None
@@ -128,7 +128,7 @@ def test_create_update_and_delete_rule(
     set_auth(ADMIN, bob)
     response = graphapi_post(
         UPDATE_RULE,
-        {"input": {"uuid": str(rule), "expression": "true", "active": False}},
+        {"input": {"uuid": rule, "expression": "true", "active": False}},
     )
     assert response.errors is None
 
@@ -136,7 +136,7 @@ def test_create_update_and_delete_rule(
         **created,
         "expression": "true",
         "active": False,
-        "actor": {"uuid": str(bob)},
+        "actor": {"uuid": bob},
     }
     response = graphapi_post(READ_RULES)
     assert response.errors is None
@@ -146,7 +146,7 @@ def test_create_update_and_delete_rule(
     ]
 
     # Bob deletes the rule, which is then gone
-    response = graphapi_post(DELETE_RULE, {"input": {"uuid": str(rule)}})
+    response = graphapi_post(DELETE_RULE, {"input": {"uuid": rule}})
     assert response.errors is None
     assert response.data == {"rolebinding_rule_delete": str(rule)}
 
@@ -180,7 +180,7 @@ def test_changes_send_events(graphapi_post: GraphAPIPost, rule: UUID) -> None:
 
     assert fetch_event(graphapi_post, listener) is None
 
-    deactivate = {"input": {"uuid": str(rule), "active": False}}
+    deactivate = {"input": {"uuid": rule, "active": False}}
     response = graphapi_post(UPDATE_RULE, deactivate)
     assert response.errors is None
     assert_event()
@@ -189,7 +189,7 @@ def test_changes_send_events(graphapi_post: GraphAPIPost, rule: UUID) -> None:
     assert response.errors is None
     assert fetch_event(graphapi_post, listener) is None
 
-    response = graphapi_post(DELETE_RULE, {"input": {"uuid": str(rule)}})
+    response = graphapi_post(DELETE_RULE, {"input": {"uuid": rule}})
     assert response.errors is None
     assert_event()
 
@@ -205,8 +205,8 @@ def test_filter_rules(
 ) -> None:
     ldap_read = create_class(
         {
-            "facet_uuid": str(role_facet),
-            "it_system_uuid": str(ldap_itsystem),
+            "facet_uuid": role_facet,
+            "it_system_uuid": ldap_itsystem,
             "user_key": "ldap_read",
             "name": "LDAP Read",
             "validity": {"from": "1970-01-01"},
@@ -232,24 +232,24 @@ def test_filter_rules(
         assert response.data
         return {obj["uuid"] for obj in response.data["rolebinding_rules"]["objects"]}
 
-    nurses = create_rule({"name": "nurses", "role": str(role), "expression": NURSES})
+    nurses = create_rule({"name": "nurses", "role": role, "expression": NURSES})
     inactive = create_rule(
         {
             "name": "inactive",
-            "role": str(ldap_read),
+            "role": ldap_read,
             "expression": "true",
             "active": False,
         }
     )
-    deleted = create_rule({"name": "deleted", "role": str(role), "expression": "true"})
+    deleted = create_rule({"name": "deleted", "role": role, "expression": "true"})
     response = graphapi_post(DELETE_RULE, {"input": {"uuid": deleted}})
     assert response.errors is None
 
     assert filter_rules({}) == {nurses, inactive}
     assert filter_rules({"uuids": [inactive]}) == {inactive}
     assert filter_rules({"names": ["nurses"]}) == {nurses}
-    assert filter_rules({"roles": [str(role)]}) == {nurses}
-    assert filter_rules({"roles": [str(ldap_read)]}) == {inactive}
+    assert filter_rules({"roles": [role]}) == {nurses}
+    assert filter_rules({"roles": [ldap_read]}) == {inactive}
     assert filter_rules({"active": False}) == {inactive}
 
     # Deleted rules never match
@@ -295,14 +295,14 @@ def test_reject_unrunnable_expression(
     # fails on create:
     response = graphapi_post(
         CREATE_RULE,
-        {"input": {"name": "nurses", "role": str(role), "expression": expression}},
+        {"input": {"name": "nurses", "role": role, "expression": expression}},
     )
     assert response.errors is not None
     assert message in one(response.errors)["message"]
 
     # fails on update:
     response = graphapi_post(
-        UPDATE_RULE, {"input": {"uuid": str(rule), "expression": expression}}
+        UPDATE_RULE, {"input": {"uuid": rule, "expression": expression}}
     )
     assert response.errors is not None
     assert message in one(response.errors)["message"]
@@ -315,14 +315,12 @@ def test_reject_unknown_role(graphapi_post: GraphAPIPost, rule: UUID) -> None:
 
     response = graphapi_post(
         CREATE_RULE,
-        {"input": {"name": "nurses", "role": str(unknown), "expression": NURSES}},
+        {"input": {"name": "nurses", "role": unknown, "expression": NURSES}},
     )
     assert response.errors is not None
     assert one(response.errors)["message"] == f"Role '{unknown}' does not exist."
 
-    response = graphapi_post(
-        UPDATE_RULE, {"input": {"uuid": str(rule), "role": str(unknown)}}
-    )
+    response = graphapi_post(UPDATE_RULE, {"input": {"uuid": rule, "role": unknown}})
     assert response.errors is not None
     assert one(response.errors)["message"] == f"Role '{unknown}' does not exist."
 
@@ -346,11 +344,11 @@ def test_noop_update_writes_no_revision(
     change: dict[str, Any],
 ) -> None:
     set_auth(ADMIN, bob)
-    response = graphapi_post(UPDATE_RULE, {"input": {"uuid": str(rule), **change}})
+    response = graphapi_post(UPDATE_RULE, {"input": {"uuid": rule, **change}})
     assert response.errors is None
 
     # Bob wrote nothing, so the current revision is still Bruce's
-    response = graphapi_post(READ_RULES, {"filter": {"uuids": [str(rule)]}})
+    response = graphapi_post(READ_RULES, {"filter": {"uuids": [rule]}})
     assert response.errors is None
     assert response.data
     assert response.data["rolebinding_rules"]["objects"] == [
@@ -379,7 +377,7 @@ async def test_reject_concurrent_write(
 
         # Someone else changes the rule while our transaction is running
         response = graphapi_post(
-            UPDATE_RULE, {"input": {"uuid": str(rule), "active": False}}
+            UPDATE_RULE, {"input": {"uuid": rule, "active": False}}
         )
         assert response.errors is None
 
@@ -435,7 +433,7 @@ async def test_the_fields_of_a_revision_are_granted_apart_from_the_rule(
     """Being granted the current revision of a rule grants none of its fields."""
     response = graphapi_post(
         CREATE_RULE,
-        {"input": {"name": "nurses", "role": str(role), "expression": NURSES}},
+        {"input": {"name": "nurses", "role": role, "expression": NURSES}},
     )
     assert response.errors is None
     empty_db.add(

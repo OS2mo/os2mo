@@ -259,7 +259,7 @@ def org_unit_no_details_uuid(
 
     input = {
         **org_unit_create_input,
-        "uuid": str(uuid4()),
+        "uuid": uuid4(),
         "parent": org_unit_uuid_1,
     }
     r = graphapi_post(
@@ -491,7 +491,7 @@ def org_unit_uuid_1(
 
     input = {
         **org_unit_create_input,
-        "uuid": str(uuid4()),
+        "uuid": uuid4(),
     }
     r1 = graphapi_post(
         """
@@ -537,7 +537,7 @@ def org_unit_uuid_2(
 
     input = {
         **org_unit_create_input,
-        "uuid": str(uuid4()),
+        "uuid": uuid4(),
         "parent": org_unit_uuid_1,
     }
     r = graphapi_post(

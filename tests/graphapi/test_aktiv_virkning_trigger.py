@@ -64,7 +64,7 @@ async def test_aktiv_virkning_tracks_writes_to_either_table(
         """,
         {
             "input": {
-                "uuid": str(unit),
+                "uuid": unit,
                 "from": "2010-01-01T00:00:00+01:00",
                 "to": "2020-01-01T00:00:00+01:00",
             }

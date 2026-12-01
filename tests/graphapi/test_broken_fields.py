@@ -25,10 +25,10 @@ async def test_engagement_itusers(
     person_uuid = create_person(None)
     engagement_uuid = create_engagement(
         {
-            "engagement_type": str(uuid4()),
-            "job_function": str(uuid4()),
-            "org_unit": str(org_unit_uuid),
-            "person": str(person_uuid),
+            "engagement_type": uuid4(),
+            "job_function": uuid4(),
+            "org_unit": org_unit_uuid,
+            "person": person_uuid,
             "validity": {"from": "1970-01-01T00:00:00Z"},
         }
     )
@@ -42,9 +42,9 @@ async def test_engagement_itusers(
     it_user_uuid = create_ituser(
         {
             "user_key": "test_user",
-            "itsystem": str(it_system_uuid),
-            "person": str(person_uuid),
-            "engagement": str(engagement_uuid),
+            "itsystem": it_system_uuid,
+            "person": person_uuid,
+            "engagement": engagement_uuid,
             "validity": {"from": "2010-01-01"},
         }
     )
@@ -64,7 +64,7 @@ async def test_engagement_itusers(
             }
         }
     """
-    response = graphapi_post(query, variables={"uuid": str(engagement_uuid)})
+    response = graphapi_post(query, variables={"uuid": engagement_uuid})
     assert response.errors is None
     assert response.data is not None
     obj = one(response.data["engagements"]["objects"])
@@ -92,7 +92,7 @@ async def test_itsystem_roles(
             "facet_uuid": "68ba77bc-4d57-43e2-9c24-0c9eda5fddc7",
             "user_key": "test_role",
             "name": "Test Role",
-            "it_system_uuid": str(it_system_uuid),
+            "it_system_uuid": it_system_uuid,
             "validity": {"from": "2010-01-01"},
         }
     )
@@ -112,7 +112,7 @@ async def test_itsystem_roles(
             }
         }
     """
-    response = graphapi_post(query, variables={"uuid": str(it_system_uuid)})
+    response = graphapi_post(query, variables={"uuid": it_system_uuid})
     assert response.errors is None
     assert response.data is not None
     obj = one(response.data["itsystems"]["objects"])
@@ -135,10 +135,10 @@ async def test_ituser_engagements(
     person_uuid = create_person(None)
     engagement_uuid = create_engagement(
         {
-            "engagement_type": str(uuid4()),
-            "job_function": str(uuid4()),
-            "org_unit": str(org_unit_uuid),
-            "person": str(person_uuid),
+            "engagement_type": uuid4(),
+            "job_function": uuid4(),
+            "org_unit": org_unit_uuid,
+            "person": person_uuid,
             "validity": {"from": "1970-01-01T00:00:00Z"},
         }
     )
@@ -152,9 +152,9 @@ async def test_ituser_engagements(
     it_user_uuid = create_ituser(
         {
             "user_key": "test_user",
-            "itsystem": str(it_system_uuid),
-            "person": str(person_uuid),
-            "engagement": str(engagement_uuid),
+            "itsystem": it_system_uuid,
+            "person": person_uuid,
+            "engagement": engagement_uuid,
             "validity": {"from": "2010-01-01"},
         }
     )
@@ -174,7 +174,7 @@ async def test_ituser_engagements(
             }
         }
     """
-    response = graphapi_post(query, variables={"uuid": str(it_user_uuid)})
+    response = graphapi_post(query, variables={"uuid": it_user_uuid})
     assert response.errors is None
     assert response.data is not None
     obj = one(response.data["itusers"]["objects"])

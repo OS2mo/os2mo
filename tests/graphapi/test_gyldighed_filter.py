@@ -22,7 +22,7 @@ def _engagements_for_org_unit(graphapi_post: GraphAPIPost, unit: UUID) -> set[UU
         """,
         variables={
             "filter": {
-                "org_unit": {"uuids": [str(unit)]},
+                "org_unit": {"uuids": [unit]},
                 "from_date": None,
                 "to_date": None,
             }
@@ -47,10 +47,10 @@ async def test_engagement_org_unit_filter_respects_gyldighed(
 
     engagement = create_engagement(
         {
-            "person": str(person),
-            "org_unit": str(unit_a),
-            "engagement_type": str(uuid4()),
-            "job_function": str(uuid4()),
+            "person": person,
+            "org_unit": unit_a,
+            "engagement_type": uuid4(),
+            "job_function": uuid4(),
             "validity": {"from": "2000-01-01T00:00:00+01:00", "to": None},
         }
     )
@@ -64,8 +64,8 @@ async def test_engagement_org_unit_filter_respects_gyldighed(
         """,
         variables={
             "input": {
-                "uuid": str(engagement),
-                "org_unit": str(unit_b),
+                "uuid": engagement,
+                "org_unit": unit_b,
                 "validity": {"from": "2020-01-01T00:00:00+01:00"},
             }
         },
@@ -81,9 +81,7 @@ async def test_engagement_org_unit_filter_respects_gyldighed(
             engagement_terminate(input: $input) { uuid }
         }
         """,
-        variables={
-            "input": {"uuid": str(engagement), "to": "2010-01-01T00:00:00+01:00"}
-        },
+        variables={"input": {"uuid": engagement, "to": "2010-01-01T00:00:00+01:00"}},
     )
     assert terminate.errors is None
 
@@ -107,8 +105,8 @@ async def test_employee_owner_filter_respects_gyldighed(
 
     owner = create_owner(
         {
-            "person": str(person_a),
-            "owner": str(person_owner),
+            "person": person_a,
+            "owner": person_owner,
             "validity": {"from": "2000-01-01T00:00:00+01:00", "to": None},
         }
     )
@@ -120,9 +118,9 @@ async def test_employee_owner_filter_respects_gyldighed(
         """,
         variables={
             "input": {
-                "uuid": str(owner),
-                "person": str(person_b),
-                "owner": str(person_owner),
+                "uuid": owner,
+                "person": person_b,
+                "owner": person_owner,
                 "validity": {"from": "2020-01-01T00:00:00+01:00"},
             }
         },
@@ -140,7 +138,7 @@ async def test_employee_owner_filter_respects_gyldighed(
             owner_terminate(input: $input) { uuid }
         }
         """,
-        variables={"input": {"uuid": str(owner), "to": "2010-01-01T00:00:00+01:00"}},
+        variables={"input": {"uuid": owner, "to": "2010-01-01T00:00:00+01:00"}},
     )
     assert terminate.errors is None
 
@@ -155,7 +153,7 @@ async def test_employee_owner_filter_respects_gyldighed(
         variables={
             "filter": {
                 "owner": {
-                    "uuids": [str(owner)],
+                    "uuids": [owner],
                     "from_date": "2000-01-01T00:00:00+01:00",
                     "to_date": None,
                 },

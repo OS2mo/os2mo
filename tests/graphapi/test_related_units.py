@@ -95,7 +95,7 @@ async def test_update_related_units_integration_test(test_data, graphapi_post) -
             }
         }
     """
-    response: GQLResponse = graphapi_post(query, {"uuid": str(uuid)})
+    response: GQLResponse = graphapi_post(query, {"uuid": uuid})
     assert response.errors is None
 
     mutation = """
@@ -122,7 +122,7 @@ async def test_update_related_units_integration_test(test_data, graphapi_post) -
     }
     """
     response: GQLResponse = graphapi_post(
-        verify_query, {"org_units": str(test_data["origin"])}
+        verify_query, {"org_units": test_data["origin"]}
     )
     assert response.errors is None
 
@@ -160,8 +160,8 @@ def test_update_related_units_unknown_destination(
         mutation,
         {
             "input": {
-                "origin": str(origin),
-                "destination": [str(uuid4())],
+                "origin": origin,
+                "destination": [uuid4()],
                 "validity": {"from": "2017-06-01"},
             }
         },
@@ -195,7 +195,7 @@ def test_update_related_units_outside_validity(
         terminate,
         {
             "input": {
-                "uuid": str(destination),
+                "uuid": destination,
                 "to": "2017-01-01",
             }
         },
@@ -214,8 +214,8 @@ def test_update_related_units_outside_validity(
         mutation,
         {
             "input": {
-                "origin": str(origin),
-                "destination": [str(destination)],
+                "origin": origin,
+                "destination": [destination],
                 "validity": {"from": "2018-01-01"},
             }
         },

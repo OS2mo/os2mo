@@ -103,7 +103,7 @@ def test_related_unit_not_filter(
             """,
             {
                 "input": {
-                    "origin": str(origin),
+                    "origin": origin,
                     "destination": [str(d) for d in destination],
                     "validity": {"from": from_date},
                 }

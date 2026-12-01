@@ -34,7 +34,7 @@ def read_explicit_manager(
                 }
             }
         """
-        response = graphapi_post(query, variables={"uuid": str(engagement_uuid)})
+        response = graphapi_post(query, variables={"uuid": engagement_uuid})
         assert response.errors is None
         assert response.data
         current = one(response.data["engagements"]["objects"])["current"]
@@ -78,10 +78,10 @@ def test_engagement_explicit_manager(
     create_manager(org_unit, person, uuid=MANAGER_UUID1)
     create_manager(org_unit, person, uuid=MANAGER_UUID2)
     engagement_data: dict[str, Any] = {
-        "org_unit": str(org_unit),
-        "person": str(person),
-        "engagement_type": str(uuid4()),
-        "job_function": str(uuid4()),
+        "org_unit": org_unit,
+        "person": person,
+        "engagement_type": uuid4(),
+        "job_function": uuid4(),
         "validity": {"from": "2020-01-01", "to": None},
     }
     if initial_manager_uuid is not None:
@@ -91,7 +91,7 @@ def test_engagement_explicit_manager(
     # Act
     update_engagement(
         {
-            "uuid": str(engagement_uuid),
+            "uuid": engagement_uuid,
             "validity": {"from": "2020-01-01", "to": None},
             **update,
         }
@@ -134,18 +134,18 @@ def test_engagement_explicit_manager_filter(
     manager1 = create_manager(org_unit, person, user_key="manager1")
     manager2 = create_manager(org_unit, person, user_key="manager2")
     engagement_data = {
-        "org_unit": str(org_unit),
-        "person": str(person),
-        "engagement_type": str(uuid4()),
-        "job_function": str(uuid4()),
+        "org_unit": org_unit,
+        "person": person,
+        "engagement_type": uuid4(),
+        "job_function": uuid4(),
         "validity": {"from": "2020-01-01", "to": None},
     }
     engagements = {
         "eng_manager1": create_engagement(
-            {**engagement_data, "explicit_manager": str(manager1)}
+            {**engagement_data, "explicit_manager": manager1}
         ),
         "eng_manager2": create_engagement(
-            {**engagement_data, "explicit_manager": str(manager2)}
+            {**engagement_data, "explicit_manager": manager2}
         ),
         "eng_no_manager": create_engagement(engagement_data),
     }
@@ -218,13 +218,13 @@ def test_engagement_explicit_manager_does_not_affect_other_fields(
 
     engagement_uuid = create_engagement(
         {
-            "org_unit": str(org_unit),
-            "person": str(person),
-            "engagement_type": str(uuid4()),
-            "job_function": str(JOB_FUNCTION_UUID1),
-            "primary": str(primary_uuid),
+            "org_unit": org_unit,
+            "person": person,
+            "engagement_type": uuid4(),
+            "job_function": JOB_FUNCTION_UUID1,
+            "primary": primary_uuid,
             "user_key": engagement_user_key,
-            "explicit_manager": str(MANAGER_UUID1),
+            "explicit_manager": MANAGER_UUID1,
             "validity": {"from": "2020-01-01", "to": None},
         }
     )
@@ -238,9 +238,9 @@ def test_engagement_explicit_manager_does_not_affect_other_fields(
     ituser = create_ituser(
         {
             "user_key": "ad-account",
-            "itsystem": str(itsystem),
-            "person": str(person),
-            "engagements": [str(engagement_uuid)],
+            "itsystem": itsystem,
+            "person": person,
+            "engagements": [engagement_uuid],
             "validity": {"from": "2020-01-01", "to": None},
         }
     )
@@ -248,7 +248,7 @@ def test_engagement_explicit_manager_does_not_affect_other_fields(
     # Act
     update_engagement(
         {
-            "uuid": str(engagement_uuid),
+            "uuid": engagement_uuid,
             "validity": {"from": "2020-01-01", "to": None},
             **update,
         }
@@ -273,7 +273,7 @@ def test_engagement_explicit_manager_does_not_affect_other_fields(
         }
     """
     eng_response = graphapi_post(
-        get_engagement_query, variables={"uuid": str(engagement_uuid)}
+        get_engagement_query, variables={"uuid": engagement_uuid}
     )
     assert eng_response.errors is None
     assert eng_response.data
@@ -286,6 +286,4 @@ def test_engagement_explicit_manager_does_not_affect_other_fields(
     }
 
     # The ITUser's binding to the engagement is unaffected
-    assert read_engagement_uuids({"ituser": {"uuids": [str(ituser)]}}) == {
-        engagement_uuid
-    }
+    assert read_engagement_uuids({"ituser": {"uuids": [ituser]}}) == {engagement_uuid}

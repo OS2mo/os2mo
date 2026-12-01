@@ -41,7 +41,7 @@ def delete_rolebinding(
                 }
             }
         """
-        response = graphapi_post(rolebinding_delete_mutation, {"uuid": str(uuid)})
+        response = graphapi_post(rolebinding_delete_mutation, {"uuid": uuid})
         assert response.errors is None
         assert response.data
         return UUID(response.data["rolebinding_delete"]["uuid"])
@@ -77,8 +77,8 @@ def test_rolebinding_delete(
         {
             "user_key": "admin",
             "name": "Administrator",
-            "facet_uuid": str(role_facet),
-            "it_system_uuid": str(itsystem_uuid),
+            "facet_uuid": role_facet,
+            "it_system_uuid": itsystem_uuid,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -95,8 +95,8 @@ def test_rolebinding_delete(
     ituser_uuid = create_ituser(
         {
             "user_key": "xylia",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -109,8 +109,8 @@ def test_rolebinding_delete(
     admin_rolebinding_uuid = create_rolebinding(
         {
             "user_key": "xylia_admin",
-            "ituser": str(ituser_uuid),
-            "role": str(admin_class_uuid),
+            "ituser": ituser_uuid,
+            "role": admin_class_uuid,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -120,7 +120,7 @@ def test_rolebinding_delete(
     assert result == {admin_rolebinding_uuid}
 
     # Terminate our rolebinding
-    terminate_rolebinding({"uuid": str(admin_rolebinding_uuid), "to": "1980-01-01"})
+    terminate_rolebinding({"uuid": admin_rolebinding_uuid, "to": "1980-01-01"})
 
     # Read our now terminated role-binding
     result = read_rolebinding_uuids({"from_date": None, "to_date": None})

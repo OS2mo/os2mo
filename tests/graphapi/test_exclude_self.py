@@ -30,10 +30,10 @@ def create_engagement(
             query=mutate_query,
             variables={
                 "input": {
-                    "engagement_type": str(uuid4()),
-                    "job_function": str(uuid4()),
-                    "org_unit": str(org_unit),
-                    "person": str(person),
+                    "engagement_type": uuid4(),
+                    "job_function": uuid4(),
+                    "org_unit": org_unit,
+                    "person": person,
                     "validity": {"from": "1970-01-01T00:00:00Z"},
                 }
             },
@@ -125,7 +125,7 @@ async def test_exclude_self(
     response = graphapi_post(
         query,
         variables={
-            "filter": {"uuids": [str(ll_engagement)]},
+            "filter": {"uuids": [ll_engagement]},
             "inherit": inherit,
             "exclude_self": exclude_self,
         },

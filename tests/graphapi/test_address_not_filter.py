@@ -85,7 +85,7 @@ def test_address_not_filter(
     )
     address_type = create_class(
         {
-            "facet_uuid": str(facet),
+            "facet_uuid": facet,
             "user_key": "email",
             "name": "Email",
             "scope": "EMAIL",
@@ -104,9 +104,9 @@ def test_address_not_filter(
         create_address(
             {
                 "user_key": user_key,
-                "address_type": str(address_type),
+                "address_type": address_type,
                 "value": f"{user_key}@example.org",
-                "org_unit": str(org_unit),
+                "org_unit": org_unit,
                 "validity": validity,
             }
         )
