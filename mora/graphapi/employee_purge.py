@@ -153,16 +153,19 @@ async def find_related_org_functions(session: AsyncSession, person: UUID) -> set
     return set(result)
 
 
-async def find_active_org_functions(
+async def find_active_and_future_active_org_functions(
     session: AsyncSession, uuids: set[UUID]
 ) -> set[UUID]:
     """
     Find the org functions which are active now or in the future.
 
+    The function is used for finding the active or future active org functions related
+    to the person we are trying to delete bitemporally (i.e. the org functions returned
+    by find_related_org_functions).
+
     Args:
         session: The database session to query in.
         uuids: UUIDs of the org functions to check.
-
     Returns:
         UUIDs of the active org functions among those given.
     """
@@ -601,7 +604,7 @@ async def purge_employee(session: AsyncSession, person: UUID) -> None:
     decisions = decide_purge(
         org_function_data,
         own=find_own_org_functions(person, org_function_data),
-        active=await find_active_org_functions(session, related),
+        active=await find_active_and_future_active_org_functions(session, related),
         vacatable=vacatable,
         active_held_by_person=await find_active_org_functions_held_by_person(
             session, person, vacatable
