@@ -71,7 +71,6 @@ nav:
       # - tech-docs/integration-best-practice.md: TODO
       - Legacy:
         - tech-docs/legacy/lora-objects.md
-        - tech-docs/legacy/lora-wildcards.md
         - tech-docs/legacy/amqp.md
         - tech-docs/legacy/triggers.md
         - tech-docs/legacy/log-haendelse-rfc.md
