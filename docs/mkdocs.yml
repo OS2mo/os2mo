@@ -12,6 +12,7 @@ nav:
       - index.md
       - home/manual.md
       - home/landscape.md
+      - home/implementeringsguide.md
   - Funktionalitet:
       - features/administration.md
       - features/accesslog.md
@@ -51,7 +52,6 @@ nav:
       - moaas/index.md
       - moaas/cloud.md
       - moaas/on-prem.md
-      - moaas/implementeringsguide.md
   - Teknisk dokumentation:
       - tech-docs/architecture.md
       - tech-docs/deployment.md
