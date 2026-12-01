@@ -51,6 +51,7 @@ nav:
       - datamodel/facets.md
       - datamodel/classes.md
       - datamodel/orgunits.md
+      - datamodel/engagements.md
       - datamodel/addresses.md
       - datamodel/roles.md
   - Teknisk dokumentation:
