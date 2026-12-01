@@ -643,7 +643,7 @@ def gen_organisation(
 ) -> dict[str, Any]:
     uuid = uuid or uuid4()
     organisation = {
-        "id": uuid,
+        "id": str(uuid),
         "registreringer": [
             {
                 "attributter": {
@@ -992,8 +992,8 @@ def create_person(
 ) -> Callable[[dict[str, Any] | None], UUID]:
     def inner(input: dict[str, Any] | None = None) -> UUID:
         input = input or {
-            "given_name": uuid4(),
-            "surname": uuid4(),
+            "given_name": str(uuid4()),
+            "surname": str(uuid4()),
         }
 
         mutate_query = """
