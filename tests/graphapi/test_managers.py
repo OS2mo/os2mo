@@ -161,13 +161,13 @@ async def test_create_manager_integration_test(
     responsibility_uuids = fetch_class_uuids(graphapi_post, "responsibility")
 
     test_data = {
-        "uuid": uuid4(),
+        "uuid": str(uuid4()),
         "user_key": "asd123",
-        "person": employee_uuid,
+        "person": str(employee_uuid),
         "responsibility": [str(u) for u in responsibility_uuids],
-        "org_unit": org_uuids[0],
-        "manager_type": manager_type_uuids[0],
-        "manager_level": manager_level_uuids[0],
+        "org_unit": str(org_uuids[0]),
+        "manager_type": str(manager_type_uuids[0]),
+        "manager_level": str(manager_level_uuids[0]),
         "validity": {
             "from": start_date.isoformat(),
             "to": None,
@@ -208,7 +208,7 @@ async def test_create_manager_integration_test(
         }
     """
 
-    response = graphapi_post(verify_query, {"uuid": uuid})
+    response = graphapi_post(verify_query, {"uuid": str(uuid)})
     assert response.errors is None
     assert response.data is not None
     obj = one(one(response.data["managers"]["objects"])["objects"])

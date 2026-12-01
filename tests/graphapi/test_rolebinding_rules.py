@@ -93,8 +93,8 @@ def test_create_update_and_delete_rule(
         "name": "nurses",
         "expression": NURSES,
         "active": True,
-        "role": {"uuid": role},
-        "actor": {"uuid": BRUCE_UUID},
+        "role": {"uuid": str(role)},
+        "actor": {"uuid": str(BRUCE_UUID)},
     }
     response = graphapi_post(READ_RULES)
     assert response.errors is None
@@ -128,7 +128,7 @@ def test_create_update_and_delete_rule(
     set_auth(ADMIN, bob)
     response = graphapi_post(
         UPDATE_RULE,
-        {"input": {"uuid": rule, "expression": "true", "active": False}},
+        {"input": {"uuid": str(rule), "expression": "true", "active": False}},
     )
     assert response.errors is None
 
@@ -136,7 +136,7 @@ def test_create_update_and_delete_rule(
         **created,
         "expression": "true",
         "active": False,
-        "actor": {"uuid": bob},
+        "actor": {"uuid": str(bob)},
     }
     response = graphapi_post(READ_RULES)
     assert response.errors is None
@@ -146,7 +146,7 @@ def test_create_update_and_delete_rule(
     ]
 
     # Bob deletes the rule, which is then gone
-    response = graphapi_post(DELETE_RULE, {"input": {"uuid": rule}})
+    response = graphapi_post(DELETE_RULE, {"input": {"uuid": str(rule)}})
     assert response.errors is None
     assert response.data == {"rolebinding_rule_delete": str(rule)}
 

@@ -67,12 +67,12 @@ async def test_create_ituser_employee_integration_test(
     start_date = employee_from
 
     test_data = {
-        "uuid": uuid4(),
+        "uuid": str(uuid4()),
         "user_key": "ituser_key",
-        "itsystem": itsystem_uuids[0],
-        "person": employee_uuid,
+        "itsystem": str(itsystem_uuids[0]),
+        "person": str(employee_uuid),
         "org_unit": None,
-        "engagement": uuid4(),
+        "engagement": str(uuid4()),
         "validity": {
             "from": start_date.isoformat(),
             "to": None,
@@ -108,7 +108,7 @@ async def test_create_ituser_employee_integration_test(
             }
         }
     """
-    response = graphapi_post(verify_query, {"uuid": uuid})
+    response = graphapi_post(verify_query, {"uuid": str(uuid)})
     assert response.errors is None
     assert response.data is not None
     obj = one(one(response.data["itusers"]["objects"])["objects"])
@@ -134,11 +134,11 @@ async def test_create_ituser_org_unit_integration_test(
     start_date = org_unit_from
 
     test_data = {
-        "uuid": uuid4(),
+        "uuid": str(uuid4()),
         "user_key": "org_ituser_key",
-        "itsystem": itsystem_uuids[0],
+        "itsystem": str(itsystem_uuids[0]),
         "person": None,
-        "org_unit": org_unit_uuid,
+        "org_unit": str(org_unit_uuid),
         "engagement": None,
         "validity": {
             "from": start_date.isoformat(),
@@ -175,7 +175,7 @@ async def test_create_ituser_org_unit_integration_test(
             }
         }
     """
-    response = graphapi_post(verify_query, {"uuid": uuid})
+    response = graphapi_post(verify_query, {"uuid": str(uuid)})
     assert response.errors is None
     assert response.data is not None
 

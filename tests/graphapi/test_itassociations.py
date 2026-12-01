@@ -96,12 +96,12 @@ async def test_create_itassociation_integration_test(
     job_function_uuids = fetch_class_uuids(graphapi_post, "engagement_job_function")
 
     test_data = {
-        "uuid": uuid4(),
+        "uuid": str(uuid4()),
         "user_key": "asd123",
-        "org_unit": org_uuid,
-        "it_user": ituser_uuids[0],
-        "person": employee_uuids[0],
-        "job_function": job_function_uuids[0],
+        "org_unit": str(org_uuid),
+        "it_user": str(ituser_uuids[0]),
+        "person": str(employee_uuids[0]),
+        "job_function": str(job_function_uuids[0]),
         "validity": {
             "from": start_date.isoformat(),
             "to": None,
@@ -140,7 +140,7 @@ async def test_create_itassociation_integration_test(
         }
     """
 
-    response = graphapi_post(verify_query, {"uuid": uuid})
+    response = graphapi_post(verify_query, {"uuid": str(uuid)})
     assert response.errors is None
     assert response.data is not None
     obj = one(one(response.data["associations"]["objects"])["objects"])

@@ -327,11 +327,11 @@ async def test_create_engagement_integration_test(
 
     test_data = {
         "user_key": "asd123",
-        "org_unit": org_uuid,
-        "employee": employee_uuids[0],
-        "engagement_type": engagement_type_uuids[0],
-        "job_function": job_function_uuids[0],
-        "primary": primary_uuids[0],
+        "org_unit": str(org_uuid),
+        "employee": str(employee_uuids[0]),
+        "engagement_type": str(engagement_type_uuids[0]),
+        "job_function": str(job_function_uuids[0]),
+        "primary": str(primary_uuids[0]),
         "fraction": 500000,
         "validity": {
             "from": start_date.isoformat(),
@@ -372,7 +372,7 @@ async def test_create_engagement_integration_test(
             }
         }
     """
-    response = graphapi_post(verify_query, {"uuid": uuid})
+    response = graphapi_post(verify_query, {"uuid": str(uuid)})
     assert response.errors is None
     assert response.data is not None
     obj = one(one(response.data["engagements"]["objects"])["objects"])

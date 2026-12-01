@@ -67,13 +67,13 @@ def test_create_org_unit_integration_test(
     org_unit_level_uuids = fetch_class_uuids(graphapi_post, "org_unit_level")
 
     test_data = {
-        "uuid": uuid4(),
+        "uuid": str(uuid4()),
         "name": "Integ Unit",
         "user_key": "integ_unit_key",
-        "parent": parent_uuid,
-        "org_unit_type": org_unit_type_uuids[0],
-        "time_planning": time_planning_uuids[0],
-        "org_unit_level": org_unit_level_uuids[0],
+        "parent": str(parent_uuid),
+        "org_unit_type": str(org_unit_type_uuids[0]),
+        "time_planning": str(time_planning_uuids[0]),
+        "org_unit_level": str(org_unit_level_uuids[0]),
         "org_unit_hierarchy": None,
         "validity": {
             "from": start_date.isoformat(),
@@ -115,7 +115,7 @@ def test_create_org_unit_integration_test(
             }
         }
     """
-    response = graphapi_post(verify_query, {"uuid": uuid})
+    response = graphapi_post(verify_query, {"uuid": str(uuid)})
     assert response.errors is None
     assert response.data is not None
     obj = one(one(response.data["org_units"]["objects"])["objects"])

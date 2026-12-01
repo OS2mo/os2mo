@@ -176,14 +176,14 @@ async def test_create_association_integration_test(
     employee_uuid = employee_uuids[0]
 
     test_data = {
-        "uuid": uuid4(),
-        "org_unit": org_uuid,
+        "uuid": str(uuid4()),
+        "org_unit": str(org_uuid),
         "person": None,
-        "employee": employee_uuid,
-        "association_type": association_type_uuid,
-        "primary": primary_type_uuids[0],
-        "substitute": (employee_uuids[1]),
-        "trade_union": trade_union_uuids[0],
+        "employee": str(employee_uuid),
+        "association_type": str(association_type_uuid),
+        "primary": str(primary_type_uuids[0]),
+        "substitute": (str(employee_uuids[1])),
+        "trade_union": str(trade_union_uuids[0]),
         "validity": {
             "from": start_date.isoformat(),
             "to": None,
@@ -222,7 +222,7 @@ async def test_create_association_integration_test(
             }
         }
     """
-    response = graphapi_post(verify_query, {"uuid": uuid})
+    response = graphapi_post(verify_query, {"uuid": str(uuid)})
     assert response.errors is None
     obj = one(one(response.data["associations"]["objects"])["objects"])
     assert obj["user_key"] == test_data.get("user_key") or str(uuid)

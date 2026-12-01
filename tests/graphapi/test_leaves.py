@@ -58,11 +58,11 @@ async def test_create_leave_integration_test(
     leave_type_uuids = fetch_class_uuids(graphapi_post, "leave_type")
 
     test_data = {
-        "uuid": uuid4(),
+        "uuid": str(uuid4()),
         "user_key": "leave_key",
-        "person": employee["uuid"],
-        "engagement": engagement,
-        "leave_type": leave_type_uuids[0],
+        "person": str(employee["uuid"]),
+        "engagement": str(engagement),
+        "leave_type": str(leave_type_uuids[0]),
         "validity": {
             "from": start_date.isoformat(),
             "to": None,
@@ -100,7 +100,7 @@ async def test_create_leave_integration_test(
         }
     """
 
-    response = graphapi_post(verify_query, {"uuid": uuid})
+    response = graphapi_post(verify_query, {"uuid": str(uuid)})
     assert response.errors is None
     obj = one(one(response.data["leaves"]["objects"])["objects"])
 

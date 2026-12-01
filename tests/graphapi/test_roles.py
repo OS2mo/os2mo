@@ -57,11 +57,11 @@ async def test_create_rolebinding_integration_test(
     role_type = fetch_class_uuids(graphapi_post, "role")
 
     test_data = {
-        "uuid": uuid4(),
+        "uuid": str(uuid4()),
         "user_key": "asd123",
-        "ituser": ituser_uuid,
-        "role": role_type[0],
-        "org_unit": org_uuid,
+        "ituser": str(ituser_uuid),
+        "role": str(role_type[0]),
+        "org_unit": str(org_uuid),
         "validity": {
             "from": start_date.isoformat(),
             "to": None,
@@ -99,7 +99,7 @@ async def test_create_rolebinding_integration_test(
         }
     """
 
-    response = graphapi_post(verify_query, {"uuid": uuid})
+    response = graphapi_post(verify_query, {"uuid": str(uuid)})
     assert response.errors is None
     assert response.data is not None
     obj = one(one(response.data["rolebindings"]["objects"])["objects"])

@@ -140,9 +140,9 @@ async def test_create_integration(graphapi_post: GraphAPIPost):
     """Integration test for create address."""
     test_data = {
         "value": "0a3f50a0-23c9-32b8-e044-0003ba298018",
-        "address_type": addr_type_orgunit_address,
-        "visibility": visibility_uuid_public,
-        "org_unit": org_unit_l1,
+        "address_type": str(addr_type_orgunit_address),
+        "visibility": str(visibility_uuid_public),
+        "org_unit": str(org_unit_l1),
         "validity": {
             "from": "2021-01-01T00:00:00+01:00",
             "to": None,
@@ -170,7 +170,7 @@ async def test_create_integration(graphapi_post: GraphAPIPost):
     verify_response = graphapi_post(
         verify_query,
         {
-            "uuid": test_data_uuid_new,
+            "uuid": str(test_data_uuid_new),
         },
     )
 

@@ -1281,9 +1281,9 @@ def test_you_cannot_send_in_mo_namespace(graphapi_post: GraphAPIPost) -> None:
 @pytest.mark.integration_test
 @pytest.mark.usefixtures("empty_db")
 def test_ns_filter(set_auth: SetAuth, graphapi_post: GraphAPIPost) -> None:
-    ns1 = {"name": "ns1", "owner": uuid4(), "public": False}
-    ns2 = {"name": "ns2", "owner": uuid4(), "public": False}
-    ns3 = {"name": "ns3", "owner": uuid4(), "public": True}
+    ns1 = {"name": "ns1", "owner": str(uuid4()), "public": False}
+    ns2 = {"name": "ns2", "owner": str(uuid4()), "public": False}
+    ns3 = {"name": "ns3", "owner": str(uuid4()), "public": True}
 
     for ns in (ns1, ns2, ns3):
         set_auth(ADMIN, ns["owner"])
