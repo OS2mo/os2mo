@@ -54,12 +54,12 @@ nav:
       - tech-docs/development.md
       - tech-docs/events.md
       - tech-docs/facets.md
-      - GraphQL / API:
+      - GraphQL:
           - tech-docs/graphql/intro.md
           - tech-docs/graphql/reads.md
           # - tech-docs/graphql/pagination.md: TODO
           - tech-docs/graphql/migration.md
-      - IAM (Identity & Access Management - Keycloak):
+      - Identity & Access Management:
           - tech-docs/iam/auth.md
           - tech-docs/iam/rbac.md
           - tech-docs/iam/adfs-setup.md
