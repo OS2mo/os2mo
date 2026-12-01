@@ -90,8 +90,8 @@ def test_owner_not_filter(
         create_owner(
             {
                 "user_key": user_key,
-                "owner": str(person),
-                "org_unit": str(org_unit),
+                "owner": person,
+                "org_unit": org_unit,
                 "validity": validity,
             }
         )

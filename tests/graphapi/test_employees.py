@@ -71,7 +71,7 @@ async def test_create_employee_integration_test(
     does_employee_with_cpr_already_exist.return_value = False
 
     test_data = {
-        "uuid": str(uuid4()),
+        "uuid": uuid4(),
         "given_name": "Integ",
         "surname": "Ration",
         "cpr_number": "0202020202",
@@ -104,7 +104,7 @@ async def test_create_employee_integration_test(
             }
         }
     """
-    response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    response = graphapi_post(verify_query, {"uuid": uuid})
     assert response.errors is None
     assert response.data is not None
     obj = one(one(response.data["employees"]["objects"])["objects"])
@@ -289,7 +289,7 @@ async def test_update_integration(given_data, graphapi_post: GraphAPIPost):
 
     # Fetch employee and verify and updated version of the employee can be found
     verify_response = graphapi_post(
-        _get_employee_verify_query(), {mapping.UUID: str(test_data_uuid_updated)}
+        _get_employee_verify_query(), {mapping.UUID: test_data_uuid_updated}
     )
     assert verify_response.errors is None
     assert len(verify_response.data["employees"]["objects"]) > 0

@@ -488,7 +488,7 @@ async def test_a_mutator_is_granted_where_its_rule_finds_what_it_names(
     )
     address_type = create_class(
         {
-            "facet_uuid": str(facet),
+            "facet_uuid": facet,
             "user_key": "email",
             "name": "Email",
             "scope": "EMAIL",
@@ -496,8 +496,8 @@ async def test_a_mutator_is_granted_where_its_rule_finds_what_it_names(
         }
     )
     input = {
-        "address_type": str(address_type),
-        "org_unit": str(ours),
+        "address_type": address_type,
+        "org_unit": ours,
         "value": "unit@example.org",
         "validity": {"from": "2000-01-01"},
     }
@@ -514,9 +514,7 @@ async def test_a_mutator_is_granted_where_its_rule_finds_what_it_names(
     set_auth({"reader", "unit_owner"}, BRUCE_UUID)
 
     assert_granted(graphapi_post(mutation, {"input": input}))
-    assert_denied(
-        graphapi_post(mutation, {"input": {**input, "org_unit": str(theirs)}})
-    )
+    assert_denied(graphapi_post(mutation, {"input": {**input, "org_unit": theirs}}))
 
 
 @pytest.mark.integration_test
@@ -541,7 +539,7 @@ async def test_a_mutator_no_rule_names_is_denied(
     )
     address_type = create_class(
         {
-            "facet_uuid": str(facet),
+            "facet_uuid": facet,
             "user_key": "email",
             "name": "Email",
             "scope": "EMAIL",
@@ -549,8 +547,8 @@ async def test_a_mutator_no_rule_names_is_denied(
         }
     )
     input = {
-        "address_type": str(address_type),
-        "org_unit": str(org_unit),
+        "address_type": address_type,
+        "org_unit": org_unit,
         "value": "unit@example.org",
         "validity": {"from": "2000-01-01"},
     }
@@ -591,7 +589,7 @@ async def test_a_condition_deciding_by_itself_decides_the_mutator(
     )
     address_type = create_class(
         {
-            "facet_uuid": str(facet),
+            "facet_uuid": facet,
             "user_key": "email",
             "name": "Email",
             "scope": "EMAIL",
@@ -599,8 +597,8 @@ async def test_a_condition_deciding_by_itself_decides_the_mutator(
         }
     )
     input = {
-        "address_type": str(address_type),
-        "org_unit": str(org_unit),
+        "address_type": address_type,
+        "org_unit": org_unit,
         "value": "unit@example.org",
         "validity": {"from": "2000-01-01"},
     }
@@ -615,7 +613,7 @@ async def test_a_condition_deciding_by_itself_decides_the_mutator(
     assert_denied(
         graphapi_post(
             mutation,
-            {"input": {**input, "org_unit": None, "person": str(BRUCE_UUID)}},
+            {"input": {**input, "org_unit": None, "person": BRUCE_UUID}},
         )
     )
 

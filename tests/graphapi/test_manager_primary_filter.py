@@ -62,7 +62,7 @@ def read_manager_primary(
                 }
             }
         """
-        response = graphapi_post(query, {"uuid": str(uuid)})
+        response = graphapi_post(query, {"uuid": uuid})
         assert response.errors is None
         assert response.data
         return one(response.data["managers"]["objects"])["validities"]
@@ -83,12 +83,12 @@ def test_manager_create_with_primary(
     org_unit = create_org_unit("root")
     manager_uuid = create_manager_raw(
         {
-            "manager_level": str(uuid4()),
-            "manager_type": str(uuid4()),
+            "manager_level": uuid4(),
+            "manager_type": uuid4(),
             "responsibility": [],
-            "org_unit": str(org_unit),
-            "person": str(person),
-            "primary": str(primary_class),
+            "org_unit": org_unit,
+            "person": person,
+            "primary": primary_class,
             "validity": {"from": "2024-01-01"},
         }
     )
@@ -116,12 +116,12 @@ def test_manager_update_primary(
     org_unit = create_org_unit("root")
     manager_uuid = create_manager_raw(
         {
-            "manager_level": str(uuid4()),
-            "manager_type": str(uuid4()),
+            "manager_level": uuid4(),
+            "manager_type": uuid4(),
             "responsibility": [],
-            "org_unit": str(org_unit),
-            "person": str(person),
-            "primary": str(non_primary_class),
+            "org_unit": org_unit,
+            "person": person,
+            "primary": non_primary_class,
             "validity": {"from": "2024-01-01"},
         }
     )
@@ -144,8 +144,8 @@ def test_manager_update_primary(
         """,
         {
             "input": {
-                "uuid": str(manager_uuid),
-                "primary": str(primary_class),
+                "uuid": manager_uuid,
+                "primary": primary_class,
                 "validity": {"from": "2025-01-01"},
             }
         },
@@ -183,12 +183,12 @@ def test_manager_unset_primary(
     org_unit = create_org_unit("root")
     manager_uuid = create_manager_raw(
         {
-            "manager_level": str(uuid4()),
-            "manager_type": str(uuid4()),
+            "manager_level": uuid4(),
+            "manager_type": uuid4(),
             "responsibility": [],
-            "org_unit": str(org_unit),
-            "person": str(person),
-            "primary": str(primary_class),
+            "org_unit": org_unit,
+            "person": person,
+            "primary": primary_class,
             "validity": {"from": "2024-01-01"},
         }
     )
@@ -204,7 +204,7 @@ def test_manager_unset_primary(
         """,
         {
             "input": {
-                "uuid": str(manager_uuid),
+                "uuid": manager_uuid,
                 "primary": None,
                 "validity": {"from": "2025-01-01"},
             }
@@ -244,12 +244,12 @@ def test_manager_omitted_primary_is_kept(
     org_unit = create_org_unit("root")
     manager_uuid = create_manager_raw(
         {
-            "manager_level": str(uuid4()),
-            "manager_type": str(uuid4()),
+            "manager_level": uuid4(),
+            "manager_type": uuid4(),
             "responsibility": [],
-            "org_unit": str(org_unit),
-            "person": str(person),
-            "primary": str(primary_class),
+            "org_unit": org_unit,
+            "person": person,
+            "primary": primary_class,
             "validity": {"from": "2024-01-01"},
         }
     )
@@ -265,7 +265,7 @@ def test_manager_omitted_primary_is_kept(
         """,
         {
             "input": {
-                "uuid": str(manager_uuid),
+                "uuid": manager_uuid,
                 "user_key": "updated",
                 "validity": {"from": "2025-01-01"},
             }
@@ -331,12 +331,12 @@ def test_manager_primary_filter(
         create_manager_raw(
             {
                 "user_key": user_key,
-                "manager_level": str(uuid4()),
-                "manager_type": str(uuid4()),
+                "manager_level": uuid4(),
+                "manager_type": uuid4(),
                 "responsibility": [],
-                "org_unit": str(org_unit),
-                "person": str(person),
-                "primary": str(primary) if primary else None,
+                "org_unit": org_unit,
+                "person": person,
+                "primary": primary,
                 "validity": {"from": "2024-01-01"},
             }
         )
@@ -362,12 +362,12 @@ def test_manager_primary_survives_validity_extension(
     org_unit = create_org_unit("root")
     manager_uuid = create_manager_raw(
         {
-            "manager_level": str(uuid4()),
-            "manager_type": str(uuid4()),
+            "manager_level": uuid4(),
+            "manager_type": uuid4(),
             "responsibility": [],
-            "org_unit": str(org_unit),
-            "person": str(person),
-            "primary": str(primary_class),
+            "org_unit": org_unit,
+            "person": person,
+            "primary": primary_class,
             "validity": {"from": "2024-01-01", "to": "2024-12-31"},
         }
     )
@@ -392,7 +392,7 @@ def test_manager_primary_survives_validity_extension(
         """,
         {
             "input": {
-                "uuid": str(manager_uuid),
+                "uuid": manager_uuid,
                 "validity": {"from": "2024-01-01", "to": "2025-12-31"},
             }
         },
@@ -428,35 +428,35 @@ def test_manager_is_primary(
     create_manager_raw(
         {
             "user_key": "primary",
-            "manager_level": str(uuid4()),
-            "manager_type": str(uuid4()),
+            "manager_level": uuid4(),
+            "manager_type": uuid4(),
             "responsibility": [],
-            "org_unit": str(org_unit),
-            "person": str(person),
-            "primary": str(primary_class),
+            "org_unit": org_unit,
+            "person": person,
+            "primary": primary_class,
             "validity": {"from": "2024-01-01"},
         }
     )
     create_manager_raw(
         {
             "user_key": "non-primary",
-            "manager_level": str(uuid4()),
-            "manager_type": str(uuid4()),
+            "manager_level": uuid4(),
+            "manager_type": uuid4(),
             "responsibility": [],
-            "org_unit": str(org_unit),
-            "person": str(person),
-            "primary": str(non_primary_class),
+            "org_unit": org_unit,
+            "person": person,
+            "primary": non_primary_class,
             "validity": {"from": "2024-01-01"},
         }
     )
     create_manager_raw(
         {
             "user_key": "unset",
-            "manager_level": str(uuid4()),
-            "manager_type": str(uuid4()),
+            "manager_level": uuid4(),
+            "manager_type": uuid4(),
             "responsibility": [],
-            "org_unit": str(org_unit),
-            "person": str(person),
+            "org_unit": org_unit,
+            "person": person,
             "validity": {"from": "2024-01-01"},
         }
     )
@@ -475,7 +475,7 @@ def test_manager_is_primary(
             }
         }
         """,
-        {"org_unit": str(org_unit)},
+        {"org_unit": org_unit},
     )
 
     # Assert

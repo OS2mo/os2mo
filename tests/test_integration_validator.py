@@ -241,7 +241,7 @@ async def test_should_return_false_when_candidate_parent_is_inactive(
 
     response = graphapi_post(
         mutation,
-        variables={"input": {"uuid": str(candidate_parent), "to": "2018-01-01"}},
+        variables={"input": {"uuid": candidate_parent, "to": "2018-01-01"}},
     )
     assert response.errors is None
 

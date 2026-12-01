@@ -121,8 +121,8 @@ async def test_handle_gql_error_with_original_error(
     origin = create_org_unit("origin")
     variables = {
         "input": {
-            "origin": str(origin),
-            "destination": [str(uuid4())],
+            "origin": origin,
+            "destination": [uuid4()],
             "validity": {"from": "2017-01-01T00:00:00+01:00"},
         }
     }

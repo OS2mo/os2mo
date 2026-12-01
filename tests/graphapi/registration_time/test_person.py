@@ -209,7 +209,7 @@ def test_read_person_registrations(
     # Update our person creating another registration
     update_uuid = update_person(
         {
-            "uuid": str(person_uuid),
+            "uuid": person_uuid,
             "surname": "Newsen",
             "validity": {
                 "from": "1970-01-01",
@@ -307,7 +307,7 @@ def test_pagination_with_registration_time(
     # These updates create a new registration to 'hide' the create one
     update_person(
         {
-            "uuid": str(person1_uuid),
+            "uuid": person1_uuid,
             "surname": "Person",
             "validity": {
                 "from": "1970-01-01",
@@ -317,7 +317,7 @@ def test_pagination_with_registration_time(
     )
     update_person(
         {
-            "uuid": str(person2_uuid),
+            "uuid": person2_uuid,
             "surname": "Person",
             "validity": {
                 "from": "1970-01-01",
@@ -433,7 +433,7 @@ def test_different_registration_times_via_aliassing(
 
     update_person(
         {
-            "uuid": str(person_uuid),
+            "uuid": person_uuid,
             "given_name": "Beta",
             "validity": {
                 "from": "1970-01-01",
@@ -445,7 +445,7 @@ def test_different_registration_times_via_aliassing(
 
     update_person(
         {
-            "uuid": str(person_uuid),
+            "uuid": person_uuid,
             "given_name": "Gamma",
             "validity": {
                 "from": "1970-01-01",
@@ -553,7 +553,7 @@ def temporally_spread_persons_data(
 
     update_person(
         {
-            "uuid": str(person1_uuid),
+            "uuid": person1_uuid,
             "given_name": "Updated",
             "validity": {
                 "from": "1970-01-01",
@@ -565,7 +565,7 @@ def temporally_spread_persons_data(
 
     update_person(
         {
-            "uuid": str(person2_uuid),
+            "uuid": person2_uuid,
             "given_name": "Updated",
             "validity": {
                 "from": "1970-01-01",

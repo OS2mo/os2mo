@@ -35,16 +35,16 @@ def test_it_user_external_ids_null_filter_is_noop(
         {
             "user_key": "with-external-id",
             "external_id": "ext-1",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )
     without_external_id_uuid = create_ituser(
         {
             "user_key": "without-external-id",
-            "itsystem": str(itsystem_uuid),
-            "person": str(person_uuid),
+            "itsystem": itsystem_uuid,
+            "person": person_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )

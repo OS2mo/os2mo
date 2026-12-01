@@ -31,7 +31,7 @@ async def test_employee_query_composes_with_other_filters(
     # The query filter is AND'ed with the other filters, so restricting by uuid
     # narrows the matches down to a single person.
     response = graphapi_post(
-        query, {"filter": {"query": "Shared", "uuids": [str(persons[0])]}}
+        query, {"filter": {"query": "Shared", "uuids": [persons[0]]}}
     )
     assert response.errors is None
     assert response.data is not None

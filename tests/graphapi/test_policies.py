@@ -60,7 +60,7 @@ async def test_a_field_no_rule_grants_is_denied_where_it_is_read(
     )
     address_type = create_class(
         {
-            "facet_uuid": str(facet),
+            "facet_uuid": facet,
             "user_key": "email",
             "name": "Email",
             "scope": "EMAIL",
@@ -70,8 +70,8 @@ async def test_a_field_no_rule_grants_is_denied_where_it_is_read(
     addresses = [
         create_address(
             {
-                "address_type": str(address_type),
-                "org_unit": str(org_unit),
+                "address_type": address_type,
+                "org_unit": org_unit,
                 "value": value,
                 "validity": {"from": "2000-01-01"},
             }

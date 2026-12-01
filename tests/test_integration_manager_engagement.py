@@ -49,7 +49,7 @@ def read_manager_engagement(
           }
         }
         """
-        response = graphapi_post(query, variables={"uuid": [str(manager_uuid)]})
+        response = graphapi_post(query, variables={"uuid": [manager_uuid]})
         assert response.errors is None
         assert response.data
         manager = one(response.data["managers"]["objects"])
@@ -77,7 +77,7 @@ def manager_structure(
     )
     manager_type = create_class(
         {
-            "facet_uuid": str(manager_type_facet),
+            "facet_uuid": manager_type_facet,
             "user_key": "manager_type_1",
             "name": "Manager Type 1",
             "validity": {"from": "1900-01-01"},
@@ -90,7 +90,7 @@ def manager_structure(
     )
     manager_level = create_class(
         {
-            "facet_uuid": str(manager_level_facet),
+            "facet_uuid": manager_level_facet,
             "user_key": "manager_level_1",
             "name": "Manager Level 1",
             "validity": {"from": "1900-01-01"},
@@ -103,7 +103,7 @@ def manager_structure(
     )
     engagement_type = create_class(
         {
-            "facet_uuid": str(engagement_type_facet),
+            "facet_uuid": engagement_type_facet,
             "user_key": "engagement_type_1",
             "name": "Engagement Type 1",
             "validity": {"from": "1900-01-01"},
@@ -116,7 +116,7 @@ def manager_structure(
     )
     job_function = create_class(
         {
-            "facet_uuid": str(job_function_facet),
+            "facet_uuid": job_function_facet,
             "user_key": "job_function_1",
             "name": "Job Function 1",
             "validity": {"from": "1900-01-01"},
@@ -150,10 +150,10 @@ def test_create_manager_with_engagement(
 
     engagement_uuid = create_engagement(
         {
-            "org_unit": str(org_unit_uuid),
-            "person": str(person_uuid),
-            "engagement_type": str(engagement_type),
-            "job_function": str(job_function),
+            "org_unit": org_unit_uuid,
+            "person": person_uuid,
+            "engagement_type": engagement_type,
+            "job_function": job_function,
             "validity": {"from": "2020-01-01"},
         }
     )
@@ -161,12 +161,12 @@ def test_create_manager_with_engagement(
     # Create a manager WITH engagement
     manager_uuid = create_manager_raw(
         {
-            "person": str(person_uuid),
+            "person": person_uuid,
             "responsibility": [],
-            "org_unit": str(org_unit_uuid),
-            "manager_type": str(manager_type),
-            "manager_level": str(manager_level),
-            "engagement": str(engagement_uuid),
+            "org_unit": org_unit_uuid,
+            "manager_type": manager_type,
+            "manager_level": manager_level,
+            "engagement": engagement_uuid,
             "validity": {"from": "2020-01-01"},
         }
     )
@@ -191,10 +191,10 @@ def test_update_manager_add_engagement(
 
     engagement_uuid = create_engagement(
         {
-            "org_unit": str(org_unit_uuid),
-            "person": str(person_uuid),
-            "engagement_type": str(engagement_type),
-            "job_function": str(job_function),
+            "org_unit": org_unit_uuid,
+            "person": person_uuid,
+            "engagement_type": engagement_type,
+            "job_function": job_function,
             "validity": {"from": "2020-01-01"},
         }
     )
@@ -202,11 +202,11 @@ def test_update_manager_add_engagement(
     # Create a manager WITHOUT engagement
     manager_uuid = create_manager_raw(
         {
-            "person": str(person_uuid),
+            "person": person_uuid,
             "responsibility": [],
-            "org_unit": str(org_unit_uuid),
-            "manager_type": str(manager_type),
-            "manager_level": str(manager_level),
+            "org_unit": org_unit_uuid,
+            "manager_type": manager_type,
+            "manager_level": manager_level,
             "validity": {"from": "2020-01-01"},
         }
     )
@@ -215,12 +215,12 @@ def test_update_manager_add_engagement(
     # Update the manager to ADD the engagement
     update_manager(
         {
-            "uuid": str(manager_uuid),
-            "engagement": str(engagement_uuid),
+            "uuid": manager_uuid,
+            "engagement": engagement_uuid,
             "validity": {"from": "2020-01-01"},
-            "org_unit": str(org_unit_uuid),
-            "manager_type": str(manager_type),
-            "manager_level": str(manager_level),
+            "org_unit": org_unit_uuid,
+            "manager_type": manager_type,
+            "manager_level": manager_level,
         }
     )
     assert read_manager_engagement(manager_uuid) == engagement_uuid
@@ -244,10 +244,10 @@ def test_update_manager_explicit_none_clears_engagement(
 
     engagement_uuid = create_engagement(
         {
-            "org_unit": str(org_unit_uuid),
-            "person": str(person_uuid),
-            "engagement_type": str(engagement_type),
-            "job_function": str(job_function),
+            "org_unit": org_unit_uuid,
+            "person": person_uuid,
+            "engagement_type": engagement_type,
+            "job_function": job_function,
             "validity": {"from": "2020-01-01"},
         }
     )
@@ -255,12 +255,12 @@ def test_update_manager_explicit_none_clears_engagement(
     # Create a manager WITH engagement
     manager_uuid = create_manager_raw(
         {
-            "person": str(person_uuid),
+            "person": person_uuid,
             "responsibility": [],
-            "org_unit": str(org_unit_uuid),
-            "manager_type": str(manager_type),
-            "manager_level": str(manager_level),
-            "engagement": str(engagement_uuid),
+            "org_unit": org_unit_uuid,
+            "manager_type": manager_type,
+            "manager_level": manager_level,
+            "engagement": engagement_uuid,
             "validity": {"from": "2020-01-01"},
         }
     )
@@ -269,12 +269,12 @@ def test_update_manager_explicit_none_clears_engagement(
     # Update the manager REMOVE the engagement
     update_manager(
         {
-            "uuid": str(manager_uuid),
+            "uuid": manager_uuid,
             "engagement": None,
             "validity": {"from": "2020-02-01"},
-            "org_unit": str(org_unit_uuid),
-            "manager_type": str(manager_type),
-            "manager_level": str(manager_level),
+            "org_unit": org_unit_uuid,
+            "manager_type": manager_type,
+            "manager_level": manager_level,
         }
     )
     assert read_manager_engagement(manager_uuid) is None
@@ -298,10 +298,10 @@ def test_update_manager_partial_update_clears_engagement(
 
     engagement_uuid = create_engagement(
         {
-            "org_unit": str(org_unit_uuid),
-            "person": str(person_uuid),
-            "engagement_type": str(engagement_type),
-            "job_function": str(job_function),
+            "org_unit": org_unit_uuid,
+            "person": person_uuid,
+            "engagement_type": engagement_type,
+            "job_function": job_function,
             "validity": {"from": "2020-01-01"},
         }
     )
@@ -309,12 +309,12 @@ def test_update_manager_partial_update_clears_engagement(
     # Create a manager WITH engagement
     manager_uuid = create_manager_raw(
         {
-            "person": str(person_uuid),
+            "person": person_uuid,
             "responsibility": [],
-            "org_unit": str(org_unit_uuid),
-            "manager_type": str(manager_type),
-            "manager_level": str(manager_level),
-            "engagement": str(engagement_uuid),
+            "org_unit": org_unit_uuid,
+            "manager_type": manager_type,
+            "manager_level": manager_level,
+            "engagement": engagement_uuid,
             "validity": {"from": "2020-01-01"},
         }
     )
@@ -324,12 +324,12 @@ def test_update_manager_partial_update_clears_engagement(
     # With PATCH semantics this leaves the engagement relation alone
     update_manager(
         {
-            "uuid": str(manager_uuid),
+            "uuid": manager_uuid,
             # engagement is omitted here
             "validity": {"from": "2020-02-01"},
-            "org_unit": str(org_unit_uuid),
-            "manager_type": str(manager_type),
-            "manager_level": str(manager_level),
+            "org_unit": org_unit_uuid,
+            "manager_type": manager_type,
+            "manager_level": manager_level,
         }
     )
     assert read_manager_engagement(manager_uuid) == engagement_uuid

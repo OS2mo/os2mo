@@ -40,7 +40,7 @@ def address_type_uuid(
         {
             "user_key": "address_type",
             "name": "Address Type",
-            "facet_uuid": str(address_type_facet),
+            "facet_uuid": address_type_facet,
             "scope": "TEXT",
             "validity": {"from": "1970-01-01", "to": None},
         }
@@ -184,8 +184,8 @@ def test_read_address_registrations(
     address_user_key = "AddressUserKey"
     address_uuid = create_address(
         {
-            "address_type": str(address_type_uuid),
-            "person": str(default_person_uuid),
+            "address_type": address_type_uuid,
+            "person": default_person_uuid,
             "value": "Home",
             "user_key": address_user_key,
             "validity": {
@@ -244,8 +244,8 @@ def test_read_address_registrations(
     # Update our address creating another registration
     update_uuid = update_address(
         {
-            "uuid": str(address_uuid),
-            "address_type": str(address_type_uuid),
+            "uuid": address_uuid,
+            "address_type": address_type_uuid,
             "value": "Sweet Home",
             "user_key": address_user_key,
             "validity": {
@@ -329,8 +329,8 @@ def test_pagination_with_registration_time(
     # Create two addresses, then save a timestamp for use in registration_time filtering
     address1_uuid = create_address(
         {
-            "address_type": str(address_type_uuid),
-            "person": str(default_person_uuid),
+            "address_type": address_type_uuid,
+            "person": default_person_uuid,
             "value": "First Address",
             "user_key": "First Address Key",
             "validity": {
@@ -341,8 +341,8 @@ def test_pagination_with_registration_time(
     )
     address2_uuid = create_address(
         {
-            "address_type": str(address_type_uuid),
-            "person": str(default_person_uuid),
+            "address_type": address_type_uuid,
+            "person": default_person_uuid,
             "value": "Second Address",
             "user_key": "Second Address Key",
             "validity": {
@@ -356,8 +356,8 @@ def test_pagination_with_registration_time(
     # These updates create a new registration to 'hide' the create one
     update_address(
         {
-            "uuid": str(address1_uuid),
-            "address_type": str(address_type_uuid),
+            "uuid": address1_uuid,
+            "address_type": address_type_uuid,
             "value": "Updated First Address",
             "validity": {
                 "from": "1970-01-01",
@@ -367,8 +367,8 @@ def test_pagination_with_registration_time(
     )
     update_address(
         {
-            "uuid": str(address2_uuid),
-            "address_type": str(address_type_uuid),
+            "uuid": address2_uuid,
+            "address_type": address_type_uuid,
             "value": "Updated Second Address",
             "validity": {
                 "from": "1970-01-01",
@@ -474,8 +474,8 @@ def test_different_registration_times_via_aliassing(
     address_user_key = "AddressUserKey"
     address_uuid = create_address(
         {
-            "address_type": str(address_type_uuid),
-            "person": str(default_person_uuid),
+            "address_type": address_type_uuid,
+            "person": default_person_uuid,
             "value": "Alpha",
             "user_key": address_user_key,
             "validity": {
@@ -488,8 +488,8 @@ def test_different_registration_times_via_aliassing(
 
     update_address(
         {
-            "uuid": str(address_uuid),
-            "address_type": str(address_type_uuid),
+            "uuid": address_uuid,
+            "address_type": address_type_uuid,
             "value": "Beta",
             "user_key": address_user_key,
             "validity": {
@@ -502,8 +502,8 @@ def test_different_registration_times_via_aliassing(
 
     update_address(
         {
-            "uuid": str(address_uuid),
-            "address_type": str(address_type_uuid),
+            "uuid": address_uuid,
+            "address_type": address_type_uuid,
             "value": "Gamma",
             "user_key": address_user_key,
             "validity": {
@@ -595,8 +595,8 @@ def temporally_spread_addresses_data(
     address1_user_key = "first_addr"
     address1_uuid = create_address(
         {
-            "address_type": str(address_type_uuid),
-            "person": str(default_person_uuid),
+            "address_type": address_type_uuid,
+            "person": default_person_uuid,
             "value": "Created",
             "user_key": address1_user_key,
             "validity": {
@@ -610,8 +610,8 @@ def temporally_spread_addresses_data(
     address2_user_key = "second_addr"
     address2_uuid = create_address(
         {
-            "address_type": str(address_type_uuid),
-            "person": str(default_person_uuid),
+            "address_type": address_type_uuid,
+            "person": default_person_uuid,
             "value": "Created",
             "user_key": address2_user_key,
             "validity": {
@@ -624,8 +624,8 @@ def temporally_spread_addresses_data(
 
     update_address(
         {
-            "uuid": str(address1_uuid),
-            "address_type": str(address_type_uuid),
+            "uuid": address1_uuid,
+            "address_type": address_type_uuid,
             "value": "Updated",
             "user_key": address1_user_key,
             "validity": {
@@ -638,8 +638,8 @@ def temporally_spread_addresses_data(
 
     update_address(
         {
-            "uuid": str(address2_uuid),
-            "address_type": str(address_type_uuid),
+            "uuid": address2_uuid,
+            "address_type": address_type_uuid,
             "value": "Updated",
             "user_key": address2_user_key,
             "validity": {

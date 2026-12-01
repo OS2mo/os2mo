@@ -38,7 +38,7 @@ async def test_parent_uuid(
     # without a parent.
     response_v27 = graphapi_post(
         query,
-        variables={"filter": {"uuids": [str(org_unit_uuid)]}},
+        variables={"filter": {"uuids": [org_unit_uuid]}},
         url="/graphql/v27",
     )
     assert response_v27.errors is None
@@ -59,7 +59,7 @@ async def test_parent_uuid(
     # GraphQL v28 correctly returns none.
     response_v28 = graphapi_post(
         query,
-        variables={"filter": {"uuids": [str(org_unit_uuid)]}},
+        variables={"filter": {"uuids": [org_unit_uuid]}},
         url="/graphql/v28",
     )
     assert response_v28.errors is None

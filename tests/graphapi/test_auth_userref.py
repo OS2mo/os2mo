@@ -109,7 +109,7 @@ async def test_no_auth_middleware(
             "ansvarlig": [
                 {
                     "objekttype": "organisation",
-                    "uuid": str(root_org),
+                    "uuid": root_org,
                     "virkning": {"from": "1900-01-01", "to": "infinity"},
                 }
             ],

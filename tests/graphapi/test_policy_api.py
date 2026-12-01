@@ -148,12 +148,12 @@ def test_the_seeded_policy_grants_the_primary_class_of_a_manager(
     org_unit = create_org_unit("root")
     create_manager_raw(
         {
-            "manager_level": str(uuid4()),
-            "manager_type": str(uuid4()),
+            "manager_level": uuid4(),
+            "manager_type": uuid4(),
             "responsibility": [],
-            "org_unit": str(org_unit),
-            "person": str(person),
-            "primary": str(primary_class),
+            "org_unit": org_unit,
+            "person": person,
+            "primary": primary_class,
             "validity": {"from": "2024-01-01"},
         }
     )
@@ -200,11 +200,11 @@ def test_the_seeded_policy_grants_the_explicit_manager_of_an_engagement(
     manager = create_manager(org_unit, person)
     create_engagement(
         {
-            "org_unit": str(org_unit),
-            "person": str(person),
-            "engagement_type": str(uuid4()),
-            "job_function": str(uuid4()),
-            "explicit_manager": str(manager),
+            "org_unit": org_unit,
+            "person": person,
+            "engagement_type": uuid4(),
+            "job_function": uuid4(),
+            "explicit_manager": manager,
             "validity": {"from": "2020-01-01"},
         }
     )

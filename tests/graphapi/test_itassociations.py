@@ -323,7 +323,7 @@ async def test_itassociation_terminate_integration(
         }
     """
 
-    verify_response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    verify_response = graphapi_post(verify_query, {"uuid": uuid})
     assert verify_response.errors is None
     it_association_objects_post_terminate = one(
         one(verify_response.data["associations"]["objects"])["objects"]

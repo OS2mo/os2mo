@@ -26,6 +26,7 @@ from uuid import uuid4
 import pytest
 import requests
 from fastapi import FastAPI
+from fastapi.encoders import jsonable_encoder
 from fastapi.testclient import TestClient
 from hypothesis import Verbosity
 from hypothesis import settings as h_settings
@@ -586,7 +587,9 @@ def graphapi_post(admin_client: TestClient, latest_graphql_url: str) -> GraphAPI
         variables: dict[str, Any] | None = None,
         url: str = latest_graphql_url,
     ) -> GQLResponse:
-        response = admin_client.post(url, json={"query": query, "variables": variables})
+        response = admin_client.post(
+            url, json=jsonable_encoder({"query": query, "variables": variables})
+        )
         data = response.json().get("data")
         errors = response.json().get("errors")
         extensions = response.json().get("extensions")
@@ -969,9 +972,9 @@ def create_org_unit(
                 "input": {
                     "name": user_key,
                     "user_key": user_key,
-                    "parent": str(parent) if parent else None,
+                    "parent": parent,
                     "validity": validity or {"from": "1970-01-01T00:00:00Z"},
-                    "org_unit_type": str(uuid4()),
+                    "org_unit_type": uuid4(),
                 }
             },
         )
@@ -1177,7 +1180,7 @@ def make_owner(
         org_unit: UUID | str | None = None,
         person: UUID | str | None = None,
     ) -> None:
-        input: dict = {"owner": str(owner), "validity": {"from": "2020-01-01"}}
+        input: dict = {"owner": owner, "validity": {"from": "2020-01-01"}}
         if org_unit is not None:
             input["org_unit"] = str(org_unit)
         if person is not None:
@@ -1201,9 +1204,7 @@ def employee_update(graphapi_post: GraphAPIPost) -> Callable[[UUID | str], GQLRe
         """
         return graphapi_post(
             mutate_query,
-            variables={
-                "input": {"uuid": str(person), "validity": {"from": "2020-01-01"}}
-            },
+            variables={"input": {"uuid": person, "validity": {"from": "2020-01-01"}}},
         )
 
     return inner
@@ -1242,13 +1243,13 @@ def create_manager(
     ) -> UUID:
         return create_manager_raw(
             {
-                "uuid": str(uuid) if uuid else None,
+                "uuid": uuid,
                 "user_key": user_key,
-                "manager_level": str(uuid4()),
-                "manager_type": str(uuid4()),
+                "manager_level": uuid4(),
+                "manager_type": uuid4(),
                 "responsibility": [],
-                "org_unit": str(org_unit),
-                "person": str(person) if person else None,
+                "org_unit": org_unit,
+                "person": person,
                 "validity": {"from": "1970-01-01T00:00:00Z"},
             }
         )
@@ -1273,8 +1274,8 @@ def update_manager(
             query=mutate_query,
             variables={
                 "input": {
-                    "uuid": str(manager_uuid),
-                    "person": str(person) if person else None,
+                    "uuid": manager_uuid,
+                    "person": person,
                     "validity": {"from": "1980-01-01T00:00:00Z"},
                 }
             },
@@ -1340,7 +1341,7 @@ def delete_facet(
                 }
             }
         """
-        response = graphapi_post(query=delete_mutation, variables={"uuid": str(uuid)})
+        response = graphapi_post(query=delete_mutation, variables={"uuid": uuid})
         assert response.errors is None
 
     return inner
@@ -1427,7 +1428,7 @@ def adresse_post_employee_class(
         {
             "user_key": "AdressePostEmployee",
             "name": "Postadresse",
-            "facet_uuid": str(employee_address_type_facet),
+            "facet_uuid": employee_address_type_facet,
             "scope": "DAR",
             "validity": {"from": "1970-01-01"},
         }
@@ -1443,7 +1444,7 @@ def ansat(
         {
             "user_key": "ansat",
             "name": "Ansat",
-            "facet_uuid": str(engagement_type_facet),
+            "facet_uuid": engagement_type_facet,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -1458,7 +1459,7 @@ def jurist(
         {
             "user_key": "jurist",
             "name": "Jurist",
-            "facet_uuid": str(engagement_job_function_facet),
+            "facet_uuid": engagement_job_function_facet,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -1473,7 +1474,7 @@ def primary_class(
         {
             "user_key": "primary",
             "name": "Primary",
-            "facet_uuid": str(primary_type_facet),
+            "facet_uuid": primary_type_facet,
             "scope": "3000",
             "validity": {"from": "1970-01-01"},
         }
@@ -1489,7 +1490,7 @@ def non_primary_class(
         {
             "user_key": "non-primary",
             "name": "Non-primary",
-            "facet_uuid": str(primary_type_facet),
+            "facet_uuid": primary_type_facet,
             "scope": "0",
             "validity": {"from": "1970-01-01"},
         }
@@ -1586,8 +1587,8 @@ def role(
 ) -> UUID:
     return create_class(
         {
-            "facet_uuid": str(role_facet),
-            "it_system_uuid": str(itsystem),
+            "facet_uuid": role_facet,
+            "it_system_uuid": itsystem,
             "user_key": "read",
             "name": "Read",
             "validity": {"from": "1970-01-01"},
@@ -1857,7 +1858,7 @@ def read_engagement(graphapi_post: GraphAPIPost) -> Callable[[UUID], dict[str, A
                 }
             }
         """
-        response = graphapi_post(query, variables={"uuid": str(engagement_uuid)})
+        response = graphapi_post(query, variables={"uuid": engagement_uuid})
         assert response.errors is None
         assert response.data
         return one(response.data["engagements"]["objects"])["current"]
@@ -2083,7 +2084,7 @@ async def afdeling(
         """,
         variables={
             "input": {
-                "facet_uuid": str(facets["org_unit_type"]),
+                "facet_uuid": facets["org_unit_type"],
                 "user_key": "afdeling",
                 "name": "afdeling",
                 "validity": {

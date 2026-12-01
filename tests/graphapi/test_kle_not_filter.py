@@ -89,9 +89,9 @@ def test_kle_not_filter(
         create_kle(
             {
                 "user_key": user_key,
-                "kle_number": str(uuid4()),
-                "kle_aspects": [str(uuid4())],
-                "org_unit": str(org_unit),
+                "kle_number": uuid4(),
+                "kle_aspects": [uuid4()],
+                "org_unit": org_unit,
                 "validity": validity,
             }
         )

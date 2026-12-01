@@ -39,7 +39,7 @@ def fetch_org_unit_validity(
             }
         }
     """
-    response = graphapi_post(validity_query, {"uuid": str(org_uuid)})
+    response = graphapi_post(validity_query, {"uuid": org_uuid})
     assert response.errors is None
     validity = one(one(response.data["org_units"]["objects"])["objects"])["validity"]
     from_time = datetime.fromisoformat(validity["from"])
@@ -65,7 +65,7 @@ def fetch_employee_validity(
             }
         }
     """
-    response = graphapi_post(validity_query, {"uuid": str(employee_uuid)})
+    response = graphapi_post(validity_query, {"uuid": employee_uuid})
     assert response.errors is None
     validity = one(one(response.data["employees"]["objects"])["objects"])["validity"]
     from_time = datetime.fromisoformat(validity["from"])
@@ -91,7 +91,7 @@ def fetch_engagement_validity(
             }
         }
     """
-    response = graphapi_post(validity_query, {"uuid": str(engagement_uuid)})
+    response = graphapi_post(validity_query, {"uuid": engagement_uuid})
     assert response.errors is None
     validity = one(one(response.data["engagements"]["objects"])["objects"])["validity"]
     from_time = datetime.fromisoformat(validity["from"])
@@ -134,7 +134,7 @@ def gen_read_parent(graphapi_post: GraphAPIPost, url: str, uuid: UUID) -> UUID |
       }
     }
     """
-    response = graphapi_post(query=read_query, variables={"uuid": str(uuid)}, url=url)
+    response = graphapi_post(query=read_query, variables={"uuid": uuid}, url=url)
     assert response.errors is None
     assert response.data is not None
     parent = one(response.data["org_units"]["objects"])["current"]["parent"]
@@ -157,7 +157,7 @@ def gen_set_parent(
       }
     }
     """
-    payload = {"uuid": str(uuid), "validity": {"from": "2020-01-01"}}
+    payload = {"uuid": uuid, "validity": {"from": "2020-01-01"}}
     if parent_uuid is not UNSET:
         payload["parent"] = str(parent_uuid) if parent_uuid else None
     response = graphapi_post(query=write_query, variables={"input": payload}, url=url)

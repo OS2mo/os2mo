@@ -112,10 +112,10 @@ def test_engagement_ituser_filter(
         engagements[user_key] = create_engagement(
             {
                 "user_key": user_key,
-                "engagement_type": str(uuid4()),
-                "job_function": str(uuid4()),
-                "org_unit": str(org_unit),
-                "person": str(person),
+                "engagement_type": uuid4(),
+                "job_function": uuid4(),
+                "org_unit": org_unit,
+                "person": person,
                 "validity": {"from": "1970-01-01T00:00:00Z"},
             }
         )
@@ -129,8 +129,8 @@ def test_engagement_ituser_filter(
     ]:
         ituser_input: dict[str, Any] = {
             "user_key": user_key,
-            "itsystem": str(ad),
-            "person": str(person),
+            "itsystem": ad,
+            "person": person,
             "validity": {"from": "1970-01-01"},
         }
         if engagement_user_key is not None:
@@ -164,19 +164,19 @@ def test_engagement_filter_by_ituser_uuid(
     engagement = create_engagement(
         {
             "user_key": "eng",
-            "engagement_type": str(uuid4()),
-            "job_function": str(uuid4()),
-            "org_unit": str(ou),
-            "person": str(person),
+            "engagement_type": uuid4(),
+            "job_function": uuid4(),
+            "org_unit": ou,
+            "person": person,
             "validity": {"from": "1970-01-01T00:00:00Z"},
         }
     )
     ituser = create_ituser(
         {
             "user_key": "u",
-            "itsystem": str(itsystem),
-            "person": str(person),
-            "engagement": str(engagement),
+            "itsystem": itsystem,
+            "person": person,
+            "engagement": engagement,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -193,7 +193,7 @@ def test_engagement_filter_by_ituser_uuid(
                 }
             }
         """,
-        variables={"uuid": str(ituser)},
+        variables={"uuid": ituser},
     )
     assert response.errors is None
     assert response.data
@@ -210,7 +210,7 @@ def test_engagement_filter_by_ituser_uuid(
                 }
             }
         """,
-        variables={"filter": {"ituser": {"uuids": [str(ituser)]}}},
+        variables={"filter": {"ituser": {"uuids": [ituser]}}},
     )
     assert response.errors is None
     assert response.data
@@ -246,20 +246,20 @@ def test_engagement_ituser_filter_no_leak_across_registrations(
     engagement_a = create_engagement(
         {
             "user_key": "eng_a",
-            "engagement_type": str(uuid4()),
-            "job_function": str(uuid4()),
-            "org_unit": str(ou),
-            "person": str(person),
+            "engagement_type": uuid4(),
+            "job_function": uuid4(),
+            "org_unit": ou,
+            "person": person,
             "validity": {"from": "1970-01-01T00:00:00Z"},
         }
     )
     engagement_b = create_engagement(
         {
             "user_key": "eng_b",
-            "engagement_type": str(uuid4()),
-            "job_function": str(uuid4()),
-            "org_unit": str(ou),
-            "person": str(person),
+            "engagement_type": uuid4(),
+            "job_function": uuid4(),
+            "org_unit": ou,
+            "person": person,
             "validity": {"from": "1970-01-01T00:00:00Z"},
         }
     )
@@ -267,9 +267,9 @@ def test_engagement_ituser_filter_no_leak_across_registrations(
     ituser = create_ituser(
         {
             "user_key": "x",
-            "itsystem": str(itsystem),
-            "person": str(person),
-            "engagement": str(engagement_a),
+            "itsystem": itsystem,
+            "person": person,
+            "engagement": engagement_a,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -286,8 +286,8 @@ def test_engagement_ituser_filter_no_leak_across_registrations(
         """,
         {
             "input": {
-                "uuid": str(ituser),
-                "engagement": str(engagement_b),
+                "uuid": ituser,
+                "engagement": engagement_b,
                 "validity": {"from": "2000-01-01"},
             }
         },

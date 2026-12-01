@@ -441,10 +441,10 @@ def create_association(
             query=mutate_query,
             variables={
                 "input": {
-                    "association_type": str(association_type),
-                    "org_unit": str(org_unit),
-                    "person": str(person),
-                    "substitute": str(uuid4()),
+                    "association_type": association_type,
+                    "org_unit": org_unit,
+                    "person": person,
+                    "substitute": uuid4(),
                     "validity": {"from": "1970-01-01T00:00:00Z"},
                 }
             },
@@ -472,7 +472,7 @@ def update_substitute_vacant(
             query=mutate_query,
             variables={
                 "input": {
-                    "uuid": str(uuid),
+                    "uuid": uuid,
                     "substitute": None,
                     "validity": {"from": "1970-01-01T00:00:00Z"},
                 }
@@ -520,7 +520,7 @@ async def test_update_substitute_vacant(
     response = graphapi_post(
         query,
         variables={
-            "filter": {"uuids": [str(association)]},
+            "filter": {"uuids": [association]},
         },
     )
     assert response.errors is None
@@ -557,9 +557,9 @@ def test_association_user_key_filter(
             variables={
                 "input": {
                     "user_key": user_key,
-                    "association_type": str(association_type),
-                    "org_unit": str(org_unit),
-                    "person": str(person),
+                    "association_type": association_type,
+                    "org_unit": org_unit,
+                    "person": person,
                     "validity": {"from": "1970-01-01T00:00:00Z"},
                 }
             },

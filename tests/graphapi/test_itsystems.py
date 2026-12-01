@@ -87,7 +87,7 @@ def test_itsystem_create(graphapi_post) -> None:
         mutation,
         {
             "input": {
-                "uuid": str(it_system_uuid),
+                "uuid": it_system_uuid,
                 "user_key": "my_user_key",
                 "name": "my_name",
                 "validity": {"from": "1930-01-01"},
@@ -156,7 +156,7 @@ def test_itsystem_infinite_dates(graphapi_post) -> None:
           }
         }
     """
-    response = graphapi_post(query, variables={"uuid": str(uuid)})
+    response = graphapi_post(query, variables={"uuid": uuid})
     assert response.errors is None
     itsystem = one(response.data["itsystems"]["objects"])["current"]
     assert itsystem["validity"] == {"from": None, "to": None}
@@ -182,7 +182,7 @@ def test_itsystem_update(graphapi_post) -> None:
             }
         }
     """
-    response = graphapi_post(query, {"uuids": str(existing_itsystem_uuid)})
+    response = graphapi_post(query, {"uuids": existing_itsystem_uuid})
     assert response.errors is None
     assert response.data
     itsystem = one(response.data["itsystems"]["objects"])["current"]
@@ -202,7 +202,7 @@ def test_itsystem_update(graphapi_post) -> None:
             "input": {
                 "user_key": "my_user_key",
                 "name": "my_name",
-                "uuid": str(existing_itsystem_uuid),
+                "uuid": existing_itsystem_uuid,
                 "validity": {"from": "1930-01-01"},
             },
         },
@@ -213,7 +213,7 @@ def test_itsystem_update(graphapi_post) -> None:
     assert edit_uuid == existing_itsystem_uuid
 
     # Verify modified state
-    response = graphapi_post(query, {"uuids": str(existing_itsystem_uuid)})
+    response = graphapi_post(query, {"uuids": existing_itsystem_uuid})
     assert response.errors is None
     assert response.data
     itsystem = one(response.data["itsystems"]["objects"])["current"]
@@ -262,7 +262,7 @@ def test_itsystem_delete(graphapi_post) -> None:
             }
         }
     """
-    response = graphapi_post(mutation, {"uuid": str(first(existing_itsystem_uuids))})
+    response = graphapi_post(mutation, {"uuid": first(existing_itsystem_uuids)})
     assert response.errors is None
     assert response.data
     deleted_uuid = UUID(response.data["itsystem_delete"]["uuid"])

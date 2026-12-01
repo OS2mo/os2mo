@@ -172,7 +172,7 @@ async def test_update_role_integration_test(
             }
         }
     """
-    response = graphapi_post(query, {"uuid": str(uuid)})
+    response = graphapi_post(query, {"uuid": uuid})
 
     assert response.errors is None
 
@@ -209,7 +209,7 @@ async def test_update_role_integration_test(
         }
     """
 
-    verify_response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    verify_response = graphapi_post(verify_query, {"uuid": uuid})
     assert verify_response.errors is None
 
     role_objects_post_update = one(
@@ -272,7 +272,7 @@ async def test_role_terminate_integration(
         }
     """
 
-    verify_response = graphapi_post(verify_query, {"uuid": str(uuid)})
+    verify_response = graphapi_post(verify_query, {"uuid": uuid})
     assert verify_response.errors is None
     role_objects_post_terminate = one(
         one(verify_response.data["rolebindings"]["objects"])["objects"]

@@ -324,7 +324,7 @@ async def test_root_response_past_only(
                 "name": "root",
                 "user_key": "root",
                 "validity": {"from": "1990-01-01", "to": "1999-12-31"},
-                "org_unit_type": str(afdeling),
+                "org_unit_type": afdeling,
             }
         },
     )
@@ -338,9 +338,9 @@ async def test_root_response_past_only(
             "input": {
                 "name": "child",
                 "user_key": "child",
-                "parent": str(root_uuid),
+                "parent": root_uuid,
                 "validity": {"from": "1990-01-01", "to": "1999-12-31"},
-                "org_unit_type": str(afdeling),
+                "org_unit_type": afdeling,
             }
         },
     )
@@ -361,7 +361,7 @@ async def test_root_response_past_only(
         }
         """,
         variables={
-            "uuid": str(child_uuid),
+            "uuid": child_uuid,
         },
     )
     assert response.data is not None
@@ -875,7 +875,7 @@ async def test_update_org_unit_mutation_integration_test(
         }
     """
 
-    response = graphapi_post(query, {"uuid": str(uuid)})
+    response = graphapi_post(query, {"uuid": uuid})
     assert response.errors is None
     assert response.data is not None
     obj = one(response.data["org_units"]["objects"])
@@ -894,7 +894,7 @@ async def test_update_org_unit_mutation_integration_test(
     )
     assert mutation_response.errors is None
 
-    response = graphapi_post(query, {"uuid": str(uuid)})
+    response = graphapi_post(query, {"uuid": uuid})
     assert response.errors is None
     assert response.data is not None
     obj = one(response.data["org_units"]["objects"])
@@ -1001,7 +1001,7 @@ async def test_get_org_unit_ancestors(graphapi_post: GraphAPIPost, expected):
         }
     """
 
-    response = graphapi_post(query=graphql_query, variables={"uuid": str(uuid)})
+    response = graphapi_post(query=graphql_query, variables={"uuid": uuid})
 
     assert response.errors is None
     assert response.status_code == 200
@@ -1236,9 +1236,9 @@ async def test_org_tree_filters(
                 "input": {
                     "name": user_key,
                     "user_key": user_key,
-                    "parent": str(parent) if parent else None,
+                    "parent": parent,
                     "validity": {"from": "1970-01-01T00:00:00Z"},
-                    "org_unit_type": str(uuid4()),
+                    "org_unit_type": uuid4(),
                 }
             },
         )
@@ -1303,7 +1303,7 @@ def test_terminate_org_unit_with_future_children(
                 }
             }
         """,
-        {"input": {"uuid": str(parent), "to": "2020-01-02"}},
+        {"input": {"uuid": parent, "to": "2020-01-02"}},
     )
     error = one(response.errors or [])
     assert error["extensions"]["error_context"]["error_key"] == (
@@ -1328,7 +1328,7 @@ def test_terminate_org_unit_period_with_children_starting_in_period(
                 }
             }
         """,
-        {"input": {"uuid": str(parent), "from": "2020-02-01", "to": "2020-04-01"}},
+        {"input": {"uuid": parent, "from": "2020-02-01", "to": "2020-04-01"}},
     )
     error = one(response.errors or [])
     assert error["extensions"]["error_context"]["error_key"] == (
@@ -1367,7 +1367,7 @@ async def test_terminate_org_unit_with_children_and_roles(
         """,
         variables={
             "input": {
-                "uuid": str(parent),
+                "uuid": parent,
                 "to": "2018-01-01",
             }
         },
@@ -1405,7 +1405,7 @@ async def test_terminate_org_unit_with_roles_only(graphapi_post: GraphAPIPost) -
                 "user_key": "lonely",
                 "parent": None,
                 "validity": {"from": "1970-01-01T00:00:00Z"},
-                "org_unit_type": str(uuid4()),
+                "org_unit_type": uuid4(),
             }
         },
     )

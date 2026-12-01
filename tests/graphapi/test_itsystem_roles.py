@@ -35,7 +35,7 @@ def read_itsystem(graphapi_post: GraphAPIPost) -> Callable[[UUID], dict[str, Any
                 }
             }
         """
-        response = graphapi_post(query, {"uuid": str(uuid)})
+        response = graphapi_post(query, {"uuid": uuid})
         assert response.errors is None
         assert response.data
         itsystem = one(response.data["itsystems"]["objects"])
@@ -59,7 +59,7 @@ def test_itsystem_roles(
     itsystem_name = "Suila-tapit"
     new_uuid = create_itsystem(
         {
-            "uuid": str(itsystem_uuid),
+            "uuid": itsystem_uuid,
             "user_key": itsystem_user_key,
             "name": itsystem_name,
             "validity": {"from": "2024-01-01"},
@@ -85,11 +85,11 @@ def test_itsystem_roles(
     class_name = "Administrator"
     new_uuid = create_class(
         {
-            "uuid": str(class_uuid),
+            "uuid": class_uuid,
             "user_key": class_user_key,
             "name": class_name,
-            "facet_uuid": str(role_facet),
-            "it_system_uuid": str(itsystem_uuid),
+            "facet_uuid": role_facet,
+            "it_system_uuid": itsystem_uuid,
             "validity": {"from": "2024-01-01"},
         }
     )
@@ -172,8 +172,8 @@ def test_itsystem_roles_validities(
         {
             "user_key": "admin",
             "name": "Administrator",
-            "facet_uuid": str(role_facet),
-            "it_system_uuid": str(itsystem_uuid),
+            "facet_uuid": role_facet,
+            "it_system_uuid": itsystem_uuid,
             "validity": {
                 "from": class_start.isoformat(),
                 "to": class_end.isoformat() if class_end else None,

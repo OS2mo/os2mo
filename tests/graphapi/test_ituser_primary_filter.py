@@ -77,26 +77,26 @@ def test_ituser_primary_filter(
     create_ituser(
         {
             "user_key": "alice_primary",
-            "itsystem": str(itsystem),
-            "person": str(alice),
-            "primary": str(primary_class),
+            "itsystem": itsystem,
+            "person": alice,
+            "primary": primary_class,
             "validity": {"from": "2024-01-01"},
         }
     )
     create_ituser(
         {
             "user_key": "bob_non_primary",
-            "itsystem": str(itsystem),
-            "person": str(bob),
-            "primary": str(non_primary_class),
+            "itsystem": itsystem,
+            "person": bob,
+            "primary": non_primary_class,
             "validity": {"from": "2024-01-01"},
         }
     )
     create_ituser(
         {
             "user_key": "bob_unset",
-            "itsystem": str(itsystem),
-            "person": str(bob),
+            "itsystem": itsystem,
+            "person": bob,
             "validity": {"from": "2024-01-01"},
         }
     )
@@ -117,9 +117,9 @@ def test_ituser_primary_survives_validity_extension(
     ituser_uuid = create_ituser(
         {
             "user_key": "primary_ituser",
-            "itsystem": str(itsystem),
-            "person": str(person),
-            "primary": str(primary_class),
+            "itsystem": itsystem,
+            "person": person,
+            "primary": primary_class,
             "validity": {"from": "2024-01-01", "to": "2024-12-31"},
         }
     )
@@ -135,7 +135,7 @@ def test_ituser_primary_survives_validity_extension(
         """,
         {
             "input": {
-                "uuid": str(ituser_uuid),
+                "uuid": ituser_uuid,
                 "validity": {"from": "2024-01-01", "to": "2025-12-31"},
             }
         },
@@ -155,7 +155,7 @@ def test_ituser_primary_survives_validity_extension(
             }
         }
         """,
-        {"uuid": str(ituser_uuid)},
+        {"uuid": ituser_uuid},
     )
     assert read_response.errors is None
     assert read_response.data

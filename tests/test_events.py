@@ -127,7 +127,7 @@ def fetch_event(
         }
       }
     """
-    response = graphapi_post(query, variables={"listener_uuid": str(listener_uuid)})
+    response = graphapi_post(query, variables={"listener_uuid": listener_uuid})
     assert response.errors is None
     assert response.data
     return response.data["event_fetch"]
@@ -236,7 +236,7 @@ def delete_listener(
     response = graphapi_post(
         query,
         variables={
-            "listener_uuid": str(listener_uuid),
+            "listener_uuid": listener_uuid,
             "delete_pending_events": delete_pending_events,
         },
     )
@@ -638,7 +638,7 @@ def test_event_silence(namespace: str, graphapi_post: GraphAPIPost) -> None:
     listener = declare_listener(graphapi_post, namespace, "uk", routing_key)
     send_event(graphapi_post, namespace, routing_key, "alice")
     silence_event(
-        graphapi_post, {"subjects": ["alice"], "listeners": {"uuids": [str(listener)]}}
+        graphapi_post, {"subjects": ["alice"], "listeners": {"uuids": [listener]}}
     )
     # Silencing does not affect delivery
     event = fetch_event(graphapi_post, listener)
@@ -663,7 +663,7 @@ def test_silenced_events_have_lowest_priority(
     send_event(graphapi_post, namespace, routing_key, "silenced", priority=1)
     silence_event(
         graphapi_post,
-        {"subjects": ["silenced"], "listeners": {"uuids": [str(listener)]}},
+        {"subjects": ["silenced"], "listeners": {"uuids": [listener]}},
     )
 
     # Unsilenced event with a much worse numerical priority.
@@ -687,10 +687,10 @@ def test_event_unsilence(namespace: str, graphapi_post: GraphAPIPost) -> None:
     listener = declare_listener(graphapi_post, namespace, "uk", routing_key)
     send_event(graphapi_post, namespace, routing_key, "alice")
     silence_event(
-        graphapi_post, {"subjects": ["alice"], "listeners": {"uuids": [str(listener)]}}
+        graphapi_post, {"subjects": ["alice"], "listeners": {"uuids": [listener]}}
     )
     unsilence_event(
-        graphapi_post, {"subjects": ["alice"], "listeners": {"uuids": [str(listener)]}}
+        graphapi_post, {"subjects": ["alice"], "listeners": {"uuids": [listener]}}
     )
     event = fetch_event(graphapi_post, listener)
     assert event is not None
@@ -712,10 +712,10 @@ def test_event_unsilence_resends_immediately(
 
     # Silence the event first, then unsilence to verify resend
     silence_event(
-        graphapi_post, {"subjects": ["alice"], "listeners": {"uuids": [str(listener)]}}
+        graphapi_post, {"subjects": ["alice"], "listeners": {"uuids": [listener]}}
     )
     unsilence_event(
-        graphapi_post, {"subjects": ["alice"], "listeners": {"uuids": [str(listener)]}}
+        graphapi_post, {"subjects": ["alice"], "listeners": {"uuids": [listener]}}
     )
 
     event = fetch_event(graphapi_post, listener)
@@ -1229,7 +1229,7 @@ def test_metrics(
 
     silence_event(
         graphapi_post,
-        {"subjects": ["alice_10"], "listeners": {"uuids": [str(listener)]}},
+        {"subjects": ["alice_10"], "listeners": {"uuids": [listener]}},
     )
 
     metrics = fetch_metrics()
@@ -1512,7 +1512,7 @@ def test_metrics_silenced_goes_to_zero(
     # Silence the event and it should move to the silenced metric
     silence_event(
         graphapi_post,
-        {"subjects": [payload], "listeners": {"uuids": [str(listener)]}},
+        {"subjects": [payload], "listeners": {"uuids": [listener]}},
     )
 
     # Check that we can see the metric for our listener with one silenced and zero unsilenced
@@ -1526,7 +1526,7 @@ def test_metrics_silenced_goes_to_zero(
 
     # Unsilence the event and it should move to the unsilenced metric
     unsilence_event(
-        graphapi_post, {"subjects": [payload], "listeners": {"uuids": [str(listener)]}}
+        graphapi_post, {"subjects": [payload], "listeners": {"uuids": [listener]}}
     )
 
     # Check that we can see the metric for our listener with zero silenced and one unsilenced
@@ -1785,7 +1785,7 @@ def test_event_rerun_silenced_filter(
     send_event(graphapi_post, namespace, routing_key, "alice")
     send_event(graphapi_post, namespace, routing_key, "bob")
     silence_event(
-        graphapi_post, {"subjects": ["alice"], "listeners": {"uuids": [str(listener)]}}
+        graphapi_post, {"subjects": ["alice"], "listeners": {"uuids": [listener]}}
     )
 
     # Fetch both events to exhaust last_tried. Unsilenced events are delivered

@@ -78,10 +78,10 @@ def test_employee_not_filter(
         )
         create_engagement(
             {
-                "engagement_type": str(uuid4()),
-                "job_function": str(uuid4()),
-                "org_unit": str(org_unit),
-                "person": str(person),
+                "engagement_type": uuid4(),
+                "job_function": uuid4(),
+                "org_unit": org_unit,
+                "person": person,
                 "validity": validity,
             }
         )

@@ -87,10 +87,10 @@ def test_leave_not_filter(
         )
         engagement = create_engagement(
             {
-                "engagement_type": str(uuid4()),
-                "job_function": str(uuid4()),
-                "org_unit": str(org_unit),
-                "person": str(person),
+                "engagement_type": uuid4(),
+                "job_function": uuid4(),
+                "org_unit": org_unit,
+                "person": person,
                 "validity": {"from": "2020-01-01"},
             }
         )
@@ -108,9 +108,9 @@ def test_leave_not_filter(
         create_leave(
             {
                 "user_key": user_key,
-                "leave_type": str(uuid4()),
-                "person": str(person),
-                "engagement": str(engagement),
+                "leave_type": uuid4(),
+                "person": person,
+                "engagement": engagement,
                 "validity": validity,
             }
         )

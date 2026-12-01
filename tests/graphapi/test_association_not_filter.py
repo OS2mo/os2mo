@@ -91,9 +91,9 @@ def test_association_not_filter(
         create_association(
             {
                 "user_key": user_key,
-                "association_type": str(uuid4()),
-                "org_unit": str(org_unit),
-                "employee": str(person),
+                "association_type": uuid4(),
+                "org_unit": org_unit,
+                "employee": person,
                 "validity": validity,
             }
         )

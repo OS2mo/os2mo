@@ -42,7 +42,7 @@ async def test_off_by_zero_or_one(
         """,
         variables={
             "input": {
-                "org_unit_type": str(afdeling),
+                "org_unit_type": afdeling,
                 "name": "create",
                 "validity": {
                     "from": "2021-01-01T00:00:00+01:00",
@@ -148,7 +148,7 @@ async def test_off_by_zero_or_one(
         variables={
             "input": {
                 "uuid": uuid,
-                "org_unit_type": str(afdeling),
+                "org_unit_type": afdeling,
                 "name": "update",
                 "validity": {
                     "from": "2022-02-02T00:00:00+01:00",

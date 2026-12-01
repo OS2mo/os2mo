@@ -42,7 +42,7 @@ def update_employee(graphapi_post: GraphAPIPost, uuid: UUID, surname: str) -> No
         }
         """,
         variables={
-            "uuid": str(uuid),
+            "uuid": uuid,
             "surname": surname,
         },
     )
@@ -79,7 +79,7 @@ def read_employee_surname(graphapi_post: GraphAPIPost, uuid: UUID) -> str:
         }
         """,
         variables={
-            "uuid": str(uuid),
+            "uuid": uuid,
         },
     )
     assert employee.errors is None

@@ -71,7 +71,7 @@ def org_unit_type(
         {
             "user_key": "department",
             "name": "Department",
-            "facet_uuid": str(org_unit_type_facet),
+            "facet_uuid": org_unit_type_facet,
             "validity": {"from": "1970-01-01", "to": None},
         }
     )
@@ -209,7 +209,7 @@ def test_read_org_unit_registrations(
         {
             "user_key": user_key,
             "name": "Kolding Kommune",
-            "org_unit_type": str(org_unit_type),
+            "org_unit_type": org_unit_type,
             "validity": {
                 "from": "1970-01-01T00:00:00+01:00",
                 "to": None,
@@ -272,9 +272,9 @@ def test_read_org_unit_registrations(
         {
             "name": "Vejle Kommune",
             # These are unchanged
-            "uuid": str(org_unit_uuid),
+            "uuid": org_unit_uuid,
             "user_key": "root",
-            "org_unit_type": str(org_unit_type),
+            "org_unit_type": org_unit_type,
             "validity": {
                 "from": "1970-01-01",
                 "to": None,
@@ -359,7 +359,7 @@ def test_pagination_with_registration_time(
         {
             "user_key": "first",
             "name": "Kolding Kommune",
-            "org_unit_type": str(org_unit_type),
+            "org_unit_type": org_unit_type,
             "validity": {
                 "from": "1970-01-01T00:00:00+01:00",
                 "to": None,
@@ -370,7 +370,7 @@ def test_pagination_with_registration_time(
         {
             "user_key": "second",
             "name": "Kolding Kommune",
-            "org_unit_type": str(org_unit_type),
+            "org_unit_type": org_unit_type,
             "validity": {
                 "from": "1970-01-01T00:00:00+01:00",
                 "to": None,
@@ -382,7 +382,7 @@ def test_pagination_with_registration_time(
     # These updates create a new registration to 'hide' the create one
     update_org_unit(
         {
-            "uuid": str(org_unit1_uuid),
+            "uuid": org_unit1_uuid,
             "name": "New Name",
             "validity": {
                 "from": "1970-01-01",
@@ -392,7 +392,7 @@ def test_pagination_with_registration_time(
     )
     update_org_unit(
         {
-            "uuid": str(org_unit2_uuid),
+            "uuid": org_unit2_uuid,
             "name": "New Name",
             "validity": {
                 "from": "1970-01-01",
@@ -501,7 +501,7 @@ def test_different_registration_times_via_aliassing(
         {
             "name": "Alpha",
             "user_key": user_key,
-            "org_unit_type": str(org_unit_type),
+            "org_unit_type": org_unit_type,
             "validity": {
                 "from": "1970-01-01T00:00:00+01:00",
                 "to": None,
@@ -512,7 +512,7 @@ def test_different_registration_times_via_aliassing(
 
     update_org_unit(
         {
-            "uuid": str(org_unit_uuid),
+            "uuid": org_unit_uuid,
             "name": "Beta",
             "validity": {
                 "from": "1970-01-01",
@@ -524,7 +524,7 @@ def test_different_registration_times_via_aliassing(
 
     update_org_unit(
         {
-            "uuid": str(org_unit_uuid),
+            "uuid": org_unit_uuid,
             "name": "Gamma",
             "validity": {
                 "from": "1970-01-01",
@@ -616,7 +616,7 @@ def temporally_spread_org_units_data(
         {
             "name": "Created",
             "user_key": org_unit1_user_key,
-            "org_unit_type": str(org_unit_type),
+            "org_unit_type": org_unit_type,
             "validity": {
                 "from": "1970-01-01T00:00:00+01:00",
                 "to": None,
@@ -630,7 +630,7 @@ def temporally_spread_org_units_data(
         {
             "name": "Created",
             "user_key": org_unit2_user_key,
-            "org_unit_type": str(org_unit_type),
+            "org_unit_type": org_unit_type,
             "validity": {
                 "from": "1970-01-01T00:00:00+01:00",
                 "to": None,
@@ -641,7 +641,7 @@ def temporally_spread_org_units_data(
 
     update_org_unit(
         {
-            "uuid": str(org_unit1_uuid),
+            "uuid": org_unit1_uuid,
             "name": "Updated",
             "validity": {
                 "from": "1970-01-01",
@@ -653,7 +653,7 @@ def temporally_spread_org_units_data(
 
     update_org_unit(
         {
-            "uuid": str(org_unit2_uuid),
+            "uuid": org_unit2_uuid,
             "name": "Updated",
             "validity": {
                 "from": "1970-01-01",

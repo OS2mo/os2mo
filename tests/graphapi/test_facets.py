@@ -117,7 +117,7 @@ async def test_create_facet(graphapi_post):
         mutation,
         {
             "input": {
-                "uuid": str(facet_uuid),
+                "uuid": facet_uuid,
                 "user_key": "my_user_key",
                 "validity": {"from": "1930-01-01"},
             }
@@ -166,7 +166,7 @@ async def test_update_facet(graphapi_post) -> None:
         mutation,
         {
             "input": {
-                "uuid": str(facet_to_update),
+                "uuid": facet_to_update,
                 "user_key": "my_user_key",
                 "validity": {"from": "1990-01-01"},
             }
@@ -218,7 +218,7 @@ async def test_delete_facet(graphapi_post) -> None:
             }
         }
     """
-    response = graphapi_post(mutation, {"uuid": str(facet_to_delete)})
+    response = graphapi_post(mutation, {"uuid": facet_to_delete})
     assert response.errors is None
     assert response.data
     deleted_uuid = UUID(response.data["facet_delete"]["uuid"])
@@ -250,7 +250,7 @@ async def test_terminate_facet(graphapi_post) -> None:
     """
     response = graphapi_post(
         mutation,
-        {"input": {"uuid": str(facet_to_terminate), "to": "1990-01-01"}},
+        {"input": {"uuid": facet_to_terminate, "to": "1990-01-01"}},
     )
     assert response.errors is None
     assert response.data
@@ -305,8 +305,8 @@ def test_facet_parent_filter(
         return {UUID(o["uuid"]) for o in response.data["facets"]["objects"]}
 
     assert read({}) == {UUID(alpha_uuid), UUID(beta_uuid)}
-    assert read({"parent": {"uuids": [str(alpha_uuid)]}}) == set()
-    assert read({"parents": [str(alpha_uuid)]}) == set()
+    assert read({"parent": {"uuids": [alpha_uuid]}}) == set()
+    assert read({"parents": [alpha_uuid]}) == set()
     assert read({"parent_user_keys": ["alpha"]}) == set()
     assert read({"parent": {"user_keys": ["nonexistent"]}}) == set()
-    assert read({"parent": {"uuids": [str(uuid4())]}}) == set()
+    assert read({"parent": {"uuids": [uuid4()]}}) == set()

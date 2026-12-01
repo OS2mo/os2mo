@@ -46,7 +46,7 @@ def facet_with_two_registrations(
     # Update the Facet (Registration 2)
     update_facet(
         {
-            "uuid": str(facet_uuid),
+            "uuid": facet_uuid,
             "user_key": "update",
             "validity": {"from": "2022-01-01T00:00:00+00:00"},
         }

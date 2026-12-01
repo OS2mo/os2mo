@@ -91,11 +91,11 @@ def test_manager_not_filter(
         create_manager_raw(
             {
                 "user_key": user_key,
-                "manager_level": str(uuid4()),
-                "manager_type": str(uuid4()),
+                "manager_level": uuid4(),
+                "manager_type": uuid4(),
                 "responsibility": [],
-                "org_unit": str(org_unit),
-                "person": str(person),
+                "org_unit": org_unit,
+                "person": person,
                 "validity": validity,
             }
         )

@@ -40,9 +40,9 @@ def refresh_person(
             }
         """
         variables = {
-            "uuid": str(person_uuid),
+            "uuid": person_uuid,
             "exchange": exchange,
-            "listener": str(listener) if listener else None,
+            "listener": listener,
         }
         return graphapi_post(query, variables=variables)
 
@@ -94,7 +94,7 @@ async def test_refresh_routing(
     # Setup Person
     # Randomly generated UUIDs for greppability
     person_uuid = UUID("57656911-3d7f-4402-835a-94a28246a489")
-    create_person({"uuid": str(person_uuid), "given_name": "Test", "surname": "User"})
+    create_person({"uuid": person_uuid, "given_name": "Test", "surname": "User"})
     # Forcefully emit events to ensure no 'create' events will be emitted mid testing
     admin_client.post("/testing/amqp/emit")
 

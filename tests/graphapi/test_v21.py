@@ -146,7 +146,7 @@ async def test_update_org_unit_mutation_integration_test(
         }
     """
 
-    response = graphapi_post(query, {"uuid": str(uuid)}, url=url)
+    response = graphapi_post(query, {"uuid": uuid}, url=url)
     assert response.errors is None
     assert response.data is not None
     obj = one(response.data["org_units"]["objects"])
@@ -165,7 +165,7 @@ async def test_update_org_unit_mutation_integration_test(
     )
     assert mutation_response.errors is None
 
-    response = graphapi_post(query, {"uuid": str(uuid)}, url=url)
+    response = graphapi_post(query, {"uuid": uuid}, url=url)
     assert response.errors is None
     assert response.data is not None
     obj = one(response.data["org_units"]["objects"])

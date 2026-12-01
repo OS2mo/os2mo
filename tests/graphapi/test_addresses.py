@@ -583,7 +583,7 @@ def test_address_resolver_supplementary_city(
             "user_key": "AdressePostEmployee",
             "scope": "DAR",
             "name": "Postadresse",
-            "facet_uuid": str(employee_address_type_facet),
+            "facet_uuid": employee_address_type_facet,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -599,9 +599,9 @@ def test_address_resolver_supplementary_city(
     }
     """
     input = {
-        "address_type": str(post_address_class),
+        "address_type": post_address_class,
         "value": value,
-        "person": str(person_uuid),
+        "person": person_uuid,
         "validity": {"from": "2000-01-01T00:00:00Z"},
     }
     response = graphapi_post(create_address_mutation, variables={"input": input})
@@ -693,9 +693,9 @@ def test_address_resolver_dar_lookup_failure(
 ) -> None:
     create_address(
         {
-            "address_type": str(adresse_post_employee_class),
+            "address_type": adresse_post_employee_class,
             "value": CURRENT_DAR_UUID,
-            "person": str(person),
+            "person": person,
             "validity": {"from": "2000-01-01T00:00:00Z"},
         }
     )
@@ -761,9 +761,9 @@ async def test_address_resolver_unknown_dar_uuid(
 ) -> None:
     create_address(
         {
-            "address_type": str(adresse_post_employee_class),
+            "address_type": adresse_post_employee_class,
             "value": CURRENT_DAR_UUID,
-            "person": str(person),
+            "person": person,
             "validity": {"from": "2000-01-01T00:00:00Z"},
         }
     )

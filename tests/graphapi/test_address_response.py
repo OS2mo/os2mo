@@ -28,7 +28,7 @@ def test_address_resolver_response_fields(
             "user_key": "AdressePostEmployee",
             "scope": "DAR",
             "name": "Postadresse",
-            "facet_uuid": str(employee_address_type_facet),
+            "facet_uuid": employee_address_type_facet,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -44,9 +44,9 @@ def test_address_resolver_response_fields(
     }
     """
     input = {
-        "address_type": str(post_address_class),
+        "address_type": post_address_class,
         "value": value,
-        "person": str(person_uuid),
+        "person": person_uuid,
         "validity": {"from": "2000-01-01T00:00:00Z"},
     }
     response = graphapi_post(create_address_mutation, variables={"input": input})
@@ -140,7 +140,7 @@ def test_address_resolver_response_field_comparison(
             "user_key": "AdressePostEmployee",
             "scope": "DAR",
             "name": "Postadresse",
-            "facet_uuid": str(employee_address_type_facet),
+            "facet_uuid": employee_address_type_facet,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -156,9 +156,9 @@ def test_address_resolver_response_field_comparison(
     }
     """
     input = {
-        "address_type": str(post_address_class),
+        "address_type": post_address_class,
         "value": value,
-        "person": str(person_uuid),
+        "person": person_uuid,
         "validity": {"from": "2000-01-01T00:00:00Z"},
     }
     response = graphapi_post(create_address_mutation, variables={"input": input})
@@ -235,11 +235,11 @@ def test_address_resolver_response_field_comparison(
         query=class_update_mutation,
         variables={
             "input": {
-                "uuid": str(post_address_class),
+                "uuid": post_address_class,
                 # Old fields
                 "user_key": "AdressePostEmployee",
                 "scope": "DAR",
-                "facet_uuid": str(employee_address_type_facet),
+                "facet_uuid": employee_address_type_facet,
                 # New fields
                 "name": "New name",
                 "validity": {"from": "2010-01-01"},
@@ -298,7 +298,7 @@ def test_address_resolver_response_field_validity(
             "user_key": "AdressePostEmployee",
             "scope": "DAR",
             "name": "Postadresse",
-            "facet_uuid": str(employee_address_type_facet),
+            "facet_uuid": employee_address_type_facet,
             "validity": {"from": "1970-01-01"},
         }
     )
@@ -314,9 +314,9 @@ def test_address_resolver_response_field_validity(
     }
     """
     input = {
-        "address_type": str(post_address_class),
+        "address_type": post_address_class,
         "value": value,
-        "person": str(person_uuid),
+        "person": person_uuid,
         "validity": {"from": "2000-01-01T00:00:00Z"},
     }
     response = graphapi_post(create_address_mutation, variables={"input": input})
@@ -381,11 +381,11 @@ def test_address_resolver_response_field_validity(
         query=class_update_mutation,
         variables={
             "input": {
-                "uuid": str(post_address_class),
+                "uuid": post_address_class,
                 # Old fields
                 "user_key": "AdressePostEmployee",
                 "scope": "DAR",
-                "facet_uuid": str(employee_address_type_facet),
+                "facet_uuid": employee_address_type_facet,
                 # New fields
                 "name": "New name",
                 "validity": {"from": "2010-01-01"},
