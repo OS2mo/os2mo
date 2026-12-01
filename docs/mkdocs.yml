@@ -69,14 +69,6 @@ nav:
           - tech-docs/iam/adfs-setup.md
           - tech-docs/iam/adfs-rbac-setup.md
       # - tech-docs/integration-best-practice.md: TODO
-      - Legacy:
-        - tech-docs/legacy/lora-objects.md
-        - tech-docs/legacy/amqp.md
-        - tech-docs/legacy/triggers.md
-        - tech-docs/legacy/log-haendelse-rfc.md
-        - tech-docs/legacy/dipex-tools.md
-        - tech-docs/legacy/data-import-tool.md
-
   - Versionshistorik: changelog.md
 theme:
   name: "material"
