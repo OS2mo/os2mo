@@ -61,7 +61,9 @@ nav:
       - tech-docs/events.md
       - GraphQL:
           - tech-docs/graphql/intro.md
-          # - tech-docs/graphql/pagination.md: TODO
+          - tech-docs/graphql/quickstart.md
+          - tech-docs/graphql/pagination.md
+          - tech-docs/graphql/versioning.md
           - tech-docs/graphql/migration.md
       - Identity & Access Management:
           - tech-docs/iam/auth.md
