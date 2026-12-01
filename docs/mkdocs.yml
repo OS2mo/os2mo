@@ -51,6 +51,7 @@ nav:
       - datamodel/facets.md
       - datamodel/classes.md
       - datamodel/orgunits.md
+      - datamodel/addresses.md
   - Teknisk dokumentation:
       - tech-docs/architecture.md
       - tech-docs/deployment.md
