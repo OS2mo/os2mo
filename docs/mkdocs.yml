@@ -49,6 +49,7 @@ nav:
   - Datamodel:
       - datamodel/bitemporality.md
       - datamodel/facets.md
+      - datamodel/classes.md
   - Teknisk dokumentation:
       - tech-docs/architecture.md
       - tech-docs/deployment.md

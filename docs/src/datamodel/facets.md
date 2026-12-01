@@ -1,6 +1,6 @@
 # Facetter
 
-Formålet med facetter er at gruppere klasser.
+Formålet med facetter er at gruppere [klasser](./classes.md).
 
 Gruppering af klasser er grundlæggende for mange funktioner. Det bruges f.eks.
 af den grafisk brugerflade til udelukkende at vise passende værdier i
