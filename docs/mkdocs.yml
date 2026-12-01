@@ -45,13 +45,14 @@ nav:
         - integrations/organisationsopmaerkning.md
       - integrations/os2phonebook.md
       - integrations/xflow.md
+  - Datamodel:
+      - datamodel/bitemporality.md
   - "Implementering & Drift":
       - moaas/index.md
       - moaas/cloud.md
       - moaas/on-prem.md
       - moaas/implementeringsguide.md
   - Teknisk dokumentation:
-      # - Understanding bitemporality: TODO
       - tech-docs/architecture.md
       - tech-docs/deployment.md
       - tech-docs/development.md
