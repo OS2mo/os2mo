@@ -13,25 +13,25 @@ from mora.mapping import ADMIN
 from mora.mapping import OWNER
 from tests.conftest import GraphAPIPost
 from tests.conftest import SetAuth
+from tests.conftest import assert_denied
+from tests.conftest import assert_granted
 
 CreatePerson = Callable[..., UUID]
 
 
 class CreateOrgUnit(Protocol):
-    def __call__(self, parent: UUID | None = None) -> UUID: ...
+    def __call__(self, parent: UUID | None, validity: dict[str, Any]) -> UUID: ...
 
 
 @pytest.fixture
 def create_org_unit(graphapi_post: GraphAPIPost) -> CreateOrgUnit:
-    def _create_org_unit(parent: UUID | None = None) -> UUID:
+    def _create_org_unit(parent: UUID | None, validity: dict[str, Any]) -> UUID:
         input = {
             "parent": parent,
+            "validity": validity,
             # The rest doesn't matter
             "name": "Foo",
             "org_unit_type": "ca76a441-6226-404f-88a9-31e02e420e52",
-            "validity": {
-                "from": "2010-01-01",
-            },
         }
         r = graphapi_post(
             """
@@ -53,24 +53,28 @@ def create_org_unit(graphapi_post: GraphAPIPost) -> CreateOrgUnit:
 
 class CreateOwner(Protocol):
     def __call__(
-        self, owner: UUID, person: UUID | None = None, org_unit: UUID | None = None
+        self,
+        owner: UUID,
+        person: UUID | None,
+        org_unit: UUID | None,
+        validity: dict[str, Any],
     ) -> UUID: ...
 
 
 @pytest.fixture
 def create_owner(graphapi_post: GraphAPIPost) -> CreateOwner:
     def _create_owner(
-        owner: UUID, person: UUID | None = None, org_unit: UUID | None = None
+        owner: UUID,
+        person: UUID | None,
+        org_unit: UUID | None,
+        validity: dict[str, Any],
     ) -> UUID:
         assert person or org_unit
         input = {
             "owner": owner,
             "person": person,
             "org_unit": org_unit,
-            # The rest doesn't matter
-            "validity": {
-                "from": "2010-01-01",
-            },
+            "validity": validity,
         }
         r = graphapi_post(
             """
@@ -232,7 +236,7 @@ async def test_create_engagement(
     set_auth(ADMIN, None)
     owner = create_person()
     person = create_person()
-    org_unit = create_org_unit(parent=None)
+    org_unit = create_org_unit(parent=None, validity={"from": "2010-01-01"})
 
     # No owner role or owner object
     set_auth(None, owner)
@@ -246,7 +250,9 @@ async def test_create_engagement(
 
     # Owner role + owner of org unit
     set_auth(ADMIN, None)
-    create_owner(owner=owner, org_unit=org_unit)
+    create_owner(
+        owner=owner, person=None, org_unit=org_unit, validity={"from": "2010-01-01"}
+    )
     set_auth(OWNER, owner)
     create_engagement(person=person, org_unit=org_unit)
 
@@ -266,8 +272,8 @@ async def test_update_engagement(
     set_auth(ADMIN, None)
     owner = create_person()
     person = create_person()
-    old_org_unit = create_org_unit(parent=None)
-    new_org_unit = create_org_unit(parent=None)
+    old_org_unit = create_org_unit(parent=None, validity={"from": "2010-01-01"})
+    new_org_unit = create_org_unit(parent=None, validity={"from": "2010-01-01"})
     engagement = create_engagement(person=person, org_unit=old_org_unit)
 
     # No owner role or owner object
@@ -283,7 +289,9 @@ async def test_update_engagement(
     # Owner role + owner of old org unit, but not new org unit
     set_auth(ADMIN, None)
     clear_owners()
-    create_owner(owner=owner, org_unit=old_org_unit)
+    create_owner(
+        owner=owner, person=None, org_unit=old_org_unit, validity={"from": "2010-01-01"}
+    )
     set_auth(OWNER, owner)
     with pytest.raises(PermissionError, match="No policy approved the access"):
         update_engagement(uuid=engagement, person=person, org_unit=new_org_unit)
@@ -291,7 +299,9 @@ async def test_update_engagement(
     # Owner role + owner of new org unit, but not old org unit
     set_auth(ADMIN, None)
     clear_owners()
-    create_owner(owner=owner, org_unit=new_org_unit)
+    create_owner(
+        owner=owner, person=None, org_unit=new_org_unit, validity={"from": "2010-01-01"}
+    )
     set_auth(OWNER, owner)
     with pytest.raises(PermissionError, match="No policy approved the access"):
         update_engagement(uuid=engagement, person=person, org_unit=new_org_unit)
@@ -299,8 +309,12 @@ async def test_update_engagement(
     # Owner role + owner of old *and* new org unit
     set_auth(ADMIN, None)
     clear_owners()
-    create_owner(owner=owner, org_unit=old_org_unit)
-    create_owner(owner=owner, org_unit=new_org_unit)
+    create_owner(
+        owner=owner, person=None, org_unit=old_org_unit, validity={"from": "2010-01-01"}
+    )
+    create_owner(
+        owner=owner, person=None, org_unit=new_org_unit, validity={"from": "2010-01-01"}
+    )
     set_auth(OWNER, owner)
     update_engagement(uuid=engagement, person=person, org_unit=new_org_unit)
 
@@ -334,8 +348,8 @@ async def test_update_rolebinding(
 ) -> None:
     """A role-binding names no person, so only its org unit carries ownership."""
     set_auth(ADMIN, None)
-    old_org_unit = create_org_unit(parent=None)
-    new_org_unit = create_org_unit(parent=None)
+    old_org_unit = create_org_unit(parent=None, validity={"from": "2010-01-01"})
+    new_org_unit = create_org_unit(parent=None, validity={"from": "2010-01-01"})
     role = create_class(
         {
             "user_key": "admin",
@@ -363,9 +377,19 @@ async def test_update_rolebinding(
         }
     )
     if owns_old:
-        create_owner(owner=alice, org_unit=old_org_unit)
+        create_owner(
+            owner=alice,
+            person=None,
+            org_unit=old_org_unit,
+            validity={"from": "2010-01-01"},
+        )
     if owns_new:
-        create_owner(owner=alice, org_unit=new_org_unit)
+        create_owner(
+            owner=alice,
+            person=None,
+            org_unit=new_org_unit,
+            validity={"from": "2010-01-01"},
+        )
 
     set_auth(OWNER, alice)
     expectation = pytest.raises(PermissionError, match="No policy approved the access")
@@ -408,9 +432,19 @@ async def test_multiple_owners_of_org_unit(
     second_owner = create_person()
     non_owner = create_person()
     target = create_person()
-    org_unit = create_org_unit(parent=None)
-    create_owner(owner=first_owner, org_unit=org_unit)
-    create_owner(owner=second_owner, org_unit=org_unit)
+    org_unit = create_org_unit(parent=None, validity={"from": "2010-01-01"})
+    create_owner(
+        owner=first_owner,
+        person=None,
+        org_unit=org_unit,
+        validity={"from": "2010-01-01"},
+    )
+    create_owner(
+        owner=second_owner,
+        person=None,
+        org_unit=org_unit,
+        validity={"from": "2010-01-01"},
+    )
 
     actors = {
         "first_owner": first_owner,
@@ -443,15 +477,19 @@ async def test_owner_with_input_list(
     person1 = create_person()
     person2 = create_person()
 
-    old_org_unit = create_org_unit(parent=None)
-    new_org_unit = create_org_unit(parent=None)
-    unowned_org_unit = create_org_unit(parent=None)
+    old_org_unit = create_org_unit(parent=None, validity={"from": "2010-01-01"})
+    new_org_unit = create_org_unit(parent=None, validity={"from": "2010-01-01"})
+    unowned_org_unit = create_org_unit(parent=None, validity={"from": "2010-01-01"})
 
     engagement1 = str(create_engagement(person=person1, org_unit=old_org_unit))
     engagement2 = str(create_engagement(person=person2, org_unit=old_org_unit))
 
-    create_owner(owner=owner, org_unit=old_org_unit)
-    create_owner(owner=owner, org_unit=new_org_unit)
+    create_owner(
+        owner=owner, person=None, org_unit=old_org_unit, validity={"from": "2010-01-01"}
+    )
+    create_owner(
+        owner=owner, person=None, org_unit=new_org_unit, validity={"from": "2010-01-01"}
+    )
     set_auth(OWNER, owner)
 
     query = """
@@ -582,3 +620,156 @@ async def test_delete_as_owner_denied(
     error = one(r.errors)
     assert error["message"] == "No policy approved the access"
     assert error["path"] == ["employee_delete"]
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+@pytest.mark.parametrize(
+    "validity",
+    [
+        {"from": "2100-01-01"},
+        {"from": "2011-01-01", "to": "2011-12-31"},
+    ],
+)
+async def test_owner_writes_unit_outside_today(
+    set_auth: SetAuth,
+    graphapi_post: GraphAPIPost,
+    create_person: CreatePerson,
+    create_org_unit: CreateOrgUnit,
+    create_owner: CreateOwner,
+    validity: dict[str, Any],
+) -> None:
+    """Owning a unit today grants its children, whenever they exist."""
+    set_auth(ADMIN, None)
+    owner = create_person()
+    parent = create_org_unit(parent=None, validity={"from": "2010-01-01"})
+    create_owner(
+        owner=owner, person=None, org_unit=parent, validity={"from": "2010-01-01"}
+    )
+
+    set_auth(OWNER, owner)
+    child = create_org_unit(parent=parent, validity=validity)
+
+    r = graphapi_post(
+        """
+        mutation OrgUnitUpdate($input: OrganisationUnitUpdateInput!) {
+          org_unit_update(input: $input) {
+            uuid
+          }
+        }
+        """,
+        variables={
+            "input": {
+                "uuid": child,
+                "name": "Bar",
+                "validity": {"from": validity["from"]},
+            }
+        },
+    )
+    assert_granted(r)
+
+    r = graphapi_post(
+        """
+        mutation OrgUnitTerminate($input: OrganisationUnitTerminateInput!) {
+          org_unit_terminate(input: $input) {
+            uuid
+          }
+        }
+        """,
+        variables={"input": {"uuid": child, "to": validity["from"]}},
+    )
+    assert_granted(r)
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+@pytest.mark.parametrize(
+    "validity",
+    [
+        {"from": "2100-01-01"},
+        {"from": "2011-01-01", "to": "2011-12-31"},
+    ],
+)
+async def test_owner_writes_detail_outside_today(
+    set_auth: SetAuth,
+    graphapi_post: GraphAPIPost,
+    create_person: CreatePerson,
+    create_owner: CreateOwner,
+    create_ituser: Callable[[dict[str, Any]], UUID],
+    itsystem: UUID,
+    validity: dict[str, Any],
+) -> None:
+    """Owning a person today grants their details, whenever they exist."""
+    set_auth(ADMIN, None)
+    owner = create_person()
+    person = create_person()
+    create_owner(
+        owner=owner, person=person, org_unit=None, validity={"from": "2010-01-01"}
+    )
+    ituser = create_ituser(
+        {
+            "person": person,
+            "itsystem": itsystem,
+            "user_key": "foo",
+            "validity": validity,
+        }
+    )
+
+    set_auth(OWNER, owner)
+    r = graphapi_post(
+        """
+        mutation ITUserUpdate($input: ITUserUpdateInput!) {
+          ituser_update(input: $input) {
+            uuid
+          }
+        }
+        """,
+        variables={
+            "input": {
+                "uuid": ituser,
+                "user_key": "bar",
+                "validity": {"from": validity["from"]},
+            }
+        },
+    )
+    assert_granted(r)
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+@pytest.mark.parametrize(
+    "ownership",
+    [
+        {"from": "2100-01-01"},
+        {"from": "2010-01-01", "to": "2011-12-31"},
+    ],
+)
+async def test_owner_not_today_denied(
+    set_auth: SetAuth,
+    graphapi_post: GraphAPIPost,
+    create_person: CreatePerson,
+    create_org_unit: CreateOrgUnit,
+    create_owner: CreateOwner,
+    ownership: dict[str, Any],
+) -> None:
+    """Ownership only grants writes while it holds today."""
+    set_auth(ADMIN, None)
+    owner = create_person()
+    parent = create_org_unit(parent=None, validity={"from": "2010-01-01"})
+    create_owner(owner=owner, person=None, org_unit=parent, validity=ownership)
+    child = create_org_unit(parent=parent, validity={"from": "2100-01-01"})
+
+    set_auth(OWNER, owner)
+    r = graphapi_post(
+        """
+        mutation OrgUnitUpdate($input: OrganisationUnitUpdateInput!) {
+          org_unit_update(input: $input) {
+            uuid
+          }
+        }
+        """,
+        variables={
+            "input": {"uuid": child, "name": "Bar", "validity": {"from": "2100-01-01"}},
+        },
+    )
+    assert_denied(r)
