@@ -409,26 +409,26 @@ def decide_purge(
         if uuid in vacatable and uuid in active_held_by_person:
             decision = PurgeDecision.REFUSE_ACTIVE
 
-        # 2. Any other vacatable org function. These are checked before
-        #    ownership (since find_own_org_functions leaves them out), as they
-        #    would otherwise all be refused as foreign in 3.
-        elif uuid in vacatable:
+        # 2. A vacatable org function the person does not hold now or in the
+        #    future. These are checked before ownership (since
+        #    find_own_org_functions leaves them out), as they would otherwise
+        #    all be refused as foreign in 5.
+        elif uuid in vacatable and uuid not in active_held_by_person:
             decision = PurgeDecision.VACATE
 
-        # 3. Not the person's own. Checked before activity, as such an org
-        #    function is refused whether active or not, and the decision should
-        #    tell the caller that it is not the person's, rather than that it
-        #    is active.
-        elif uuid not in own:
-            decision = PurgeDecision.REFUSE_FOREIGN
-
-        # 4. One of the person's own, active now or in the future
-        elif uuid in active:
+        # 3. One of the person's own, active now or in the future
+        elif uuid in own and uuid in active:
             decision = PurgeDecision.REFUSE_ACTIVE
 
-        # 5. Everything else
-        else:
+        # 4. One of the person's own, not active now or in the future
+        elif uuid in own and uuid not in active:
             decision = PurgeDecision.DELETE
+
+        # 5. Everything else, i.e. not the person's own. Refused whether active
+        #    or not, and the decision tells the caller that it is not the
+        #    person's, rather than that it is active.
+        else:
+            decision = PurgeDecision.REFUSE_FOREIGN
 
         decisions[uuid] = decision
 
