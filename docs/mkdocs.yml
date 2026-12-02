@@ -12,6 +12,7 @@ nav:
       - index.md
       - home/manual.md
       - home/landscape.md
+      - home/implementeringsguide.md
   - Funktionalitet:
       - features/administration.md
       - features/accesslog.md
@@ -45,38 +46,31 @@ nav:
         - integrations/organisationsopmaerkning.md
       - integrations/os2phonebook.md
       - integrations/xflow.md
-  - "Implementering & Drift":
-      - moaas/index.md
-      - moaas/cloud.md
-      - moaas/on-prem.md
-      - moaas/implementeringsguide.md
+  - Datamodel:
+      - datamodel/bitemporality.md
+      - datamodel/facets.md
+      - datamodel/classes.md
+      - datamodel/orgunits.md
+      - datamodel/engagements.md
+      - datamodel/addresses.md
+      - datamodel/roles.md
   - Teknisk dokumentation:
-      # - Understanding bitemporality: TODO
       - tech-docs/architecture.md
       - tech-docs/deployment.md
       - tech-docs/development.md
       - tech-docs/events.md
-      - tech-docs/facets.md
-      - GraphQL / API:
+      - GraphQL:
           - tech-docs/graphql/intro.md
-          - tech-docs/graphql/reads.md
-          # - tech-docs/graphql/pagination.md: TODO
+          - tech-docs/graphql/quickstart.md
+          - tech-docs/graphql/pagination.md
+          - tech-docs/graphql/versioning.md
           - tech-docs/graphql/migration.md
-      - IAM (Identity & Access Management - Keycloak):
+      - Identity & Access Management:
           - tech-docs/iam/auth.md
           - tech-docs/iam/rbac.md
           - tech-docs/iam/adfs-setup.md
           - tech-docs/iam/adfs-rbac-setup.md
       # - tech-docs/integration-best-practice.md: TODO
-      - Legacy:
-        - tech-docs/legacy/lora-objects.md
-        - tech-docs/legacy/lora-wildcards.md
-        - tech-docs/legacy/amqp.md
-        - tech-docs/legacy/triggers.md
-        - tech-docs/legacy/log-haendelse-rfc.md
-        - tech-docs/legacy/dipex-tools.md
-        - tech-docs/legacy/data-import-tool.md
-
   - Versionshistorik: changelog.md
 theme:
   name: "material"
