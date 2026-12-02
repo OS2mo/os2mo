@@ -207,10 +207,7 @@ services:
             "password": "alvida",
             "firstname": "Alvida",
             "lastname": "Nibe",
-            "roles": [
-              "admin",
-              "service_api"
-            ]
+            "roles": ["admin"]
           },
           {
             "enabled": true,
@@ -220,10 +217,7 @@ services:
             "password": "bruce",
             "firstname": "Bruce",
             "lastname": "Lee",
-            "roles": [
-              "reader",
-              "service_api"
-            ]
+            "roles": ["reader"]
           },
           {
             "enabled": true,
@@ -233,11 +227,7 @@ services:
             "password": "eline",
             "firstname": "Eline",
             "lastname": "Wedsgaard Christensen",
-            "roles": [
-              "owner",
-              "reader",
-              "service_api"
-            ]
+            "roles": ["owner", "reader"]
           },
           {
             "enabled": true,
@@ -247,11 +237,7 @@ services:
             "password": "anders",
             "firstname": "Anders",
             "lastname": "And",
-            "roles": [
-              "owner",
-              "reader",
-              "service_api"
-            ]
+            "roles": ["owner", "reader"]
           }
         ]
     restart: on-failure
