@@ -21,6 +21,7 @@ from sqlalchemy import ColumnExpressionArgument
 from sqlalchemy import CompoundSelect
 from sqlalchemy import Select
 from sqlalchemy import and_
+from sqlalchemy import any_
 from sqlalchemy import case
 from sqlalchemy import cast
 from sqlalchemy import distinct
@@ -31,9 +32,12 @@ from sqlalchemy import or_
 from sqlalchemy import select
 from sqlalchemy import true
 from sqlalchemy import union
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.dialects.postgresql import TSTZMULTIRANGE
 from sqlalchemy.dialects.postgresql import TSTZRANGE
+from sqlalchemy.orm import QueryableAttribute
 from sqlalchemy.types import Text
+from sqlalchemy.types import Uuid as PG_UUID
 from strawberry import UNSET
 from strawberry.dataloader import DataLoader
 from strawberry.types.unset import UnsetType
@@ -123,6 +127,33 @@ def uuid_shortcircuit(
     if filter.uuids is not None:
         return filter.uuids
     return subquery
+
+
+def small_uuid_shortcircuit(
+    column: QueryableAttribute[UUID | None],
+    filter: BaseFilter,
+    subquery: Select,
+) -> ColumnElement:
+    """Like `column.in_(uuid_shortcircuit(filter, subquery))`, for small subqueries.
+
+    Use for subqueries known to return few UUIDs which may each be referenced
+    by a huge number of rows, i.e. classes and IT systems: a handful of common
+    address types or visibilities are referenced by most relation rows.
+
+    PostgreSQL cannot know which UUIDs the subquery returns when planning, so
+    it estimates `column IN (subquery)` using the average number of rows per
+    UUID, which is orders of magnitude too low for the common ones. As
+    `IN (subquery)` is planned as a semi-join, the misestimate makes the
+    planner pick it as the driving side and fan out over all the referencing
+    rows. `= ANY(ARRAY(subquery))` is equivalent, including NULL semantics,
+    but is planned as an InitPlan evaluated once, whose result is used as a
+    plain (index) condition rather than as a join input.
+    """
+    target = uuid_shortcircuit(filter, subquery)
+    if isinstance(target, Select):
+        array = func.array(target.scalar_subquery(), type_=ARRAY(PG_UUID))
+        return column == any_(array)
+    return column.in_(target)
 
 
 def extend_uuids(output_filter: BaseFilter, input: list[UUID] | None) -> None:
@@ -506,13 +537,12 @@ def class_predicate(
             KlasseRegistrering.id.in_(
                 select(KlasseRelation.klasse_registrering_id).where(
                     KlasseRelation.rel_type == KlasseRelationKode.overordnetklasse,
-                    KlasseRelation.rel_maal_uuid.in_(
-                        uuid_shortcircuit(
-                            filter.parent,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.parent)
-                            ),
-                        )
+                    small_uuid_shortcircuit(
+                        KlasseRelation.rel_maal_uuid,
+                        filter.parent,
+                        select(KlasseRegistrering.klasse_id).where(
+                            class_predicate(settings, version, filter.parent)
+                        ),
                     ),
                     _get_active_period_clause(KlasseRelation, filter),
                 )
@@ -525,13 +555,12 @@ def class_predicate(
             KlasseRegistrering.id.in_(
                 select(KlasseRelation.klasse_registrering_id).where(
                     KlasseRelation.rel_type == KlasseRelationKode.mapninger,
-                    KlasseRelation.rel_maal_uuid.in_(
-                        uuid_shortcircuit(
-                            filter.it_system,
-                            select(ITSystemRegistrering.itsystem_id).where(
-                                it_system_predicate(settings, version, filter.it_system)
-                            ),
-                        )
+                    small_uuid_shortcircuit(
+                        KlasseRelation.rel_maal_uuid,
+                        filter.it_system,
+                        select(ITSystemRegistrering.itsystem_id).where(
+                            it_system_predicate(settings, version, filter.it_system)
+                        ),
                     ),
                     _get_active_period_clause(KlasseRelation, filter),
                 )
@@ -748,13 +777,12 @@ def address_predicate(
                 ).where(
                     OrganisationFunktionRelation.rel_type
                     == OrganisationFunktionRelationKode.organisatoriskfunktionstype,
-                    OrganisationFunktionRelation.rel_maal_uuid.in_(
-                        uuid_shortcircuit(
-                            filter.address_type,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.address_type)
-                            ),
-                        )
+                    small_uuid_shortcircuit(
+                        OrganisationFunktionRelation.rel_maal_uuid,
+                        filter.address_type,
+                        select(KlasseRegistrering.klasse_id).where(
+                            class_predicate(settings, version, filter.address_type)
+                        ),
                     ),
                     _get_active_period_clause(OrganisationFunktionRelation, filter),
                 )
@@ -772,13 +800,12 @@ def address_predicate(
                 ).where(
                     OrganisationFunktionRelation.rel_type
                     == OrganisationFunktionRelationKode.opgaver,
-                    OrganisationFunktionRelation.rel_maal_uuid.in_(
-                        uuid_shortcircuit(
-                            filter.visibility,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.visibility)
-                            ),
-                        )
+                    small_uuid_shortcircuit(
+                        OrganisationFunktionRelation.rel_maal_uuid,
+                        filter.visibility,
+                        select(KlasseRegistrering.klasse_id).where(
+                            class_predicate(settings, version, filter.visibility)
+                        ),
                     ),
                     _get_active_period_clause(OrganisationFunktionRelation, filter),
                 )
@@ -1016,15 +1043,12 @@ def association_predicate(
                 ).where(
                     OrganisationFunktionRelation.rel_type
                     == OrganisationFunktionRelationKode.organisatoriskfunktionstype,
-                    OrganisationFunktionRelation.rel_maal_uuid.in_(
-                        uuid_shortcircuit(
-                            filter.association_type,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(
-                                    settings, version, filter.association_type
-                                )
-                            ),
-                        )
+                    small_uuid_shortcircuit(
+                        OrganisationFunktionRelation.rel_maal_uuid,
+                        filter.association_type,
+                        select(KlasseRegistrering.klasse_id).where(
+                            class_predicate(settings, version, filter.association_type)
+                        ),
                     ),
                     _get_active_period_clause(OrganisationFunktionRelation, filter),
                 )
@@ -1429,13 +1453,12 @@ def engagement_predicate(
                 ).where(
                     OrganisationFunktionRelation.rel_type
                     == OrganisationFunktionRelationKode.opgaver,
-                    OrganisationFunktionRelation.rel_maal_uuid.in_(
-                        uuid_shortcircuit(
-                            filter.job_function,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.job_function)
-                            ),
-                        )
+                    small_uuid_shortcircuit(
+                        OrganisationFunktionRelation.rel_maal_uuid,
+                        filter.job_function,
+                        select(KlasseRegistrering.klasse_id).where(
+                            class_predicate(settings, version, filter.job_function)
+                        ),
                     ),
                     _get_active_period_clause(OrganisationFunktionRelation, filter),
                 )
@@ -1451,15 +1474,12 @@ def engagement_predicate(
                 ).where(
                     OrganisationFunktionRelation.rel_type
                     == OrganisationFunktionRelationKode.organisatoriskfunktionstype,
-                    OrganisationFunktionRelation.rel_maal_uuid.in_(
-                        uuid_shortcircuit(
-                            filter.engagement_type,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(
-                                    settings, version, filter.engagement_type
-                                )
-                            ),
-                        )
+                    small_uuid_shortcircuit(
+                        OrganisationFunktionRelation.rel_maal_uuid,
+                        filter.engagement_type,
+                        select(KlasseRegistrering.klasse_id).where(
+                            class_predicate(settings, version, filter.engagement_type)
+                        ),
                     ),
                     _get_active_period_clause(OrganisationFunktionRelation, filter),
                 )
@@ -1474,13 +1494,12 @@ def engagement_predicate(
             == OrganisationFunktionRelationKode.primær,
             OrganisationFunktionRelation.organisationfunktion_registrering_id
             == OrganisationFunktionRegistrering.id,
-            OrganisationFunktionRelation.rel_maal_uuid.in_(
-                uuid_shortcircuit(
-                    primary_filter,
-                    select(KlasseRegistrering.klasse_id).where(
-                        class_predicate(settings, version, primary_filter)
-                    ),
-                )
+            small_uuid_shortcircuit(
+                OrganisationFunktionRelation.rel_maal_uuid,
+                primary_filter,
+                select(KlasseRegistrering.klasse_id).where(
+                    class_predicate(settings, version, primary_filter)
+                ),
             ),
             _get_active_period_clause(OrganisationFunktionRelation, filter),
         )
@@ -1805,15 +1824,12 @@ def manager_predicate(
                 ).where(
                     OrganisationFunktionRelation.rel_type
                     == OrganisationFunktionRelationKode.opgaver,
-                    OrganisationFunktionRelation.rel_maal_uuid.in_(
-                        uuid_shortcircuit(
-                            filter.responsibility,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(
-                                    settings, version, filter.responsibility
-                                )
-                            ),
-                        )
+                    small_uuid_shortcircuit(
+                        OrganisationFunktionRelation.rel_maal_uuid,
+                        filter.responsibility,
+                        select(KlasseRegistrering.klasse_id).where(
+                            class_predicate(settings, version, filter.responsibility)
+                        ),
                     ),
                     _get_active_period_clause(OrganisationFunktionRelation, filter),
                 )
@@ -1829,13 +1845,12 @@ def manager_predicate(
                 ).where(
                     OrganisationFunktionRelation.rel_type
                     == OrganisationFunktionRelationKode.organisatoriskfunktionstype,
-                    OrganisationFunktionRelation.rel_maal_uuid.in_(
-                        uuid_shortcircuit(
-                            filter.manager_type,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.manager_type)
-                            ),
-                        )
+                    small_uuid_shortcircuit(
+                        OrganisationFunktionRelation.rel_maal_uuid,
+                        filter.manager_type,
+                        select(KlasseRegistrering.klasse_id).where(
+                            class_predicate(settings, version, filter.manager_type)
+                        ),
                     ),
                     _get_active_period_clause(OrganisationFunktionRelation, filter),
                 )
@@ -1900,13 +1915,12 @@ def manager_predicate(
             == OrganisationFunktionRelationKode.primær,
             OrganisationFunktionRelation.organisationfunktion_registrering_id
             == OrganisationFunktionRegistrering.id,
-            OrganisationFunktionRelation.rel_maal_uuid.in_(
-                uuid_shortcircuit(
-                    primary_filter,
-                    select(KlasseRegistrering.klasse_id).where(
-                        class_predicate(settings, version, primary_filter)
-                    ),
-                )
+            small_uuid_shortcircuit(
+                OrganisationFunktionRelation.rel_maal_uuid,
+                primary_filter,
+                select(KlasseRegistrering.klasse_id).where(
+                    class_predicate(settings, version, primary_filter)
+                ),
             ),
             _get_active_period_clause(OrganisationFunktionRelation, filter),
         )
@@ -2403,13 +2417,12 @@ def organisation_unit_predicate(
                 ).where(
                     OrganisationEnhedRelation.rel_type
                     == OrganisationEnhedRelationKode.opmærkning,
-                    OrganisationEnhedRelation.rel_maal_uuid.in_(
-                        uuid_shortcircuit(
-                            filter.hierarchy,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.hierarchy)
-                            ),
-                        )
+                    small_uuid_shortcircuit(
+                        OrganisationEnhedRelation.rel_maal_uuid,
+                        filter.hierarchy,
+                        select(KlasseRegistrering.klasse_id).where(
+                            class_predicate(settings, version, filter.hierarchy)
+                        ),
                     ),
                     _get_active_period_clause(OrganisationEnhedRelation, filter),
                 )
@@ -2948,13 +2961,12 @@ def it_user_predicate(
                 ).where(
                     OrganisationFunktionRelation.rel_type
                     == OrganisationFunktionRelationKode.tilknyttedeitsystemer,
-                    OrganisationFunktionRelation.rel_maal_uuid.in_(
-                        uuid_shortcircuit(
-                            filter.itsystem,
-                            select(ITSystemRegistrering.itsystem_id).where(
-                                it_system_predicate(settings, version, filter.itsystem)
-                            ),
-                        )
+                    small_uuid_shortcircuit(
+                        OrganisationFunktionRelation.rel_maal_uuid,
+                        filter.itsystem,
+                        select(ITSystemRegistrering.itsystem_id).where(
+                            it_system_predicate(settings, version, filter.itsystem)
+                        ),
                     ),
                     _get_active_period_clause(OrganisationFunktionRelation, filter),
                 )
@@ -3070,13 +3082,12 @@ def it_user_predicate(
             == OrganisationFunktionRelationKode.primær,
             OrganisationFunktionRelation.organisationfunktion_registrering_id
             == OrganisationFunktionRegistrering.id,
-            OrganisationFunktionRelation.rel_maal_uuid.in_(
-                uuid_shortcircuit(
-                    primary_filter,
-                    select(KlasseRegistrering.klasse_id).where(
-                        class_predicate(settings, version, primary_filter)
-                    ),
-                )
+            small_uuid_shortcircuit(
+                OrganisationFunktionRelation.rel_maal_uuid,
+                primary_filter,
+                select(KlasseRegistrering.klasse_id).where(
+                    class_predicate(settings, version, primary_filter)
+                ),
             ),
             _get_active_period_clause(OrganisationFunktionRelation, filter),
         )
@@ -3799,13 +3810,12 @@ def rolebinding_predicate(
                 ).where(
                     OrganisationFunktionRelation.rel_type
                     == OrganisationFunktionRelationKode.organisatoriskfunktionstype,
-                    OrganisationFunktionRelation.rel_maal_uuid.in_(
-                        uuid_shortcircuit(
-                            filter.role,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.role)
-                            ),
-                        )
+                    small_uuid_shortcircuit(
+                        OrganisationFunktionRelation.rel_maal_uuid,
+                        filter.role,
+                        select(KlasseRegistrering.klasse_id).where(
+                            class_predicate(settings, version, filter.role)
+                        ),
                     ),
                     _get_active_period_clause(OrganisationFunktionRelation, filter),
                 )
