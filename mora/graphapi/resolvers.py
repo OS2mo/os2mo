@@ -31,9 +31,11 @@ from sqlalchemy import or_
 from sqlalchemy import select
 from sqlalchemy import true
 from sqlalchemy import union
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.dialects.postgresql import TSTZMULTIRANGE
 from sqlalchemy.dialects.postgresql import TSTZRANGE
 from sqlalchemy.types import Text
+from sqlalchemy.types import Uuid
 from strawberry import UNSET
 from strawberry.dataloader import DataLoader
 from strawberry.types.unset import UnsetType
@@ -122,6 +124,24 @@ def uuid_shortcircuit(
     # from/to=inf rather than now at the same time.
     if filter.uuids is not None:
         return filter.uuids
+    return subquery
+
+
+def user_key_planner_hint(
+    filter: BaseFilter,
+    subquery: Select,
+) -> Select:
+    """Nudge the query planner when a class or IT system filter pins `user_keys`.
+
+    PostgreSQL estimates `column IN (subquery)` from the average number of rows
+    per UUID, which is far too low for the few classes most rows reference, so
+    it wrongly starts from the class. `SELECT unnest(ARRAY(subquery))` hides
+    the statistics, making it assume more rows. Only applied for `user_keys`,
+    where the result is "known" to be small.
+    """
+    if filter.user_keys is not None:
+        array = func.array(subquery.scalar_subquery(), type_=ARRAY(Uuid))
+        return select(func.unnest(array))
     return subquery
 
 
@@ -509,8 +529,11 @@ def class_predicate(
                     KlasseRelation.rel_maal_uuid.in_(
                         uuid_shortcircuit(
                             filter.parent,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.parent)
+                            user_key_planner_hint(
+                                filter.parent,
+                                select(KlasseRegistrering.klasse_id).where(
+                                    class_predicate(settings, version, filter.parent)
+                                ),
                             ),
                         )
                     ),
@@ -528,8 +551,13 @@ def class_predicate(
                     KlasseRelation.rel_maal_uuid.in_(
                         uuid_shortcircuit(
                             filter.it_system,
-                            select(ITSystemRegistrering.itsystem_id).where(
-                                it_system_predicate(settings, version, filter.it_system)
+                            user_key_planner_hint(
+                                filter.it_system,
+                                select(ITSystemRegistrering.itsystem_id).where(
+                                    it_system_predicate(
+                                        settings, version, filter.it_system
+                                    )
+                                ),
                             ),
                         )
                     ),
@@ -751,8 +779,13 @@ def address_predicate(
                     OrganisationFunktionRelation.rel_maal_uuid.in_(
                         uuid_shortcircuit(
                             filter.address_type,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.address_type)
+                            user_key_planner_hint(
+                                filter.address_type,
+                                select(KlasseRegistrering.klasse_id).where(
+                                    class_predicate(
+                                        settings, version, filter.address_type
+                                    )
+                                ),
                             ),
                         )
                     ),
@@ -775,8 +808,13 @@ def address_predicate(
                     OrganisationFunktionRelation.rel_maal_uuid.in_(
                         uuid_shortcircuit(
                             filter.visibility,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.visibility)
+                            user_key_planner_hint(
+                                filter.visibility,
+                                select(KlasseRegistrering.klasse_id).where(
+                                    class_predicate(
+                                        settings, version, filter.visibility
+                                    )
+                                ),
                             ),
                         )
                     ),
@@ -1019,10 +1057,13 @@ def association_predicate(
                     OrganisationFunktionRelation.rel_maal_uuid.in_(
                         uuid_shortcircuit(
                             filter.association_type,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(
-                                    settings, version, filter.association_type
-                                )
+                            user_key_planner_hint(
+                                filter.association_type,
+                                select(KlasseRegistrering.klasse_id).where(
+                                    class_predicate(
+                                        settings, version, filter.association_type
+                                    )
+                                ),
                             ),
                         )
                     ),
@@ -1432,8 +1473,13 @@ def engagement_predicate(
                     OrganisationFunktionRelation.rel_maal_uuid.in_(
                         uuid_shortcircuit(
                             filter.job_function,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.job_function)
+                            user_key_planner_hint(
+                                filter.job_function,
+                                select(KlasseRegistrering.klasse_id).where(
+                                    class_predicate(
+                                        settings, version, filter.job_function
+                                    )
+                                ),
                             ),
                         )
                     ),
@@ -1454,10 +1500,13 @@ def engagement_predicate(
                     OrganisationFunktionRelation.rel_maal_uuid.in_(
                         uuid_shortcircuit(
                             filter.engagement_type,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(
-                                    settings, version, filter.engagement_type
-                                )
+                            user_key_planner_hint(
+                                filter.engagement_type,
+                                select(KlasseRegistrering.klasse_id).where(
+                                    class_predicate(
+                                        settings, version, filter.engagement_type
+                                    )
+                                ),
                             ),
                         )
                     ),
@@ -1477,8 +1526,11 @@ def engagement_predicate(
             OrganisationFunktionRelation.rel_maal_uuid.in_(
                 uuid_shortcircuit(
                     primary_filter,
-                    select(KlasseRegistrering.klasse_id).where(
-                        class_predicate(settings, version, primary_filter)
+                    user_key_planner_hint(
+                        primary_filter,
+                        select(KlasseRegistrering.klasse_id).where(
+                            class_predicate(settings, version, primary_filter)
+                        ),
                     ),
                 )
             ),
@@ -1808,10 +1860,13 @@ def manager_predicate(
                     OrganisationFunktionRelation.rel_maal_uuid.in_(
                         uuid_shortcircuit(
                             filter.responsibility,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(
-                                    settings, version, filter.responsibility
-                                )
+                            user_key_planner_hint(
+                                filter.responsibility,
+                                select(KlasseRegistrering.klasse_id).where(
+                                    class_predicate(
+                                        settings, version, filter.responsibility
+                                    )
+                                ),
                             ),
                         )
                     ),
@@ -1832,8 +1887,13 @@ def manager_predicate(
                     OrganisationFunktionRelation.rel_maal_uuid.in_(
                         uuid_shortcircuit(
                             filter.manager_type,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.manager_type)
+                            user_key_planner_hint(
+                                filter.manager_type,
+                                select(KlasseRegistrering.klasse_id).where(
+                                    class_predicate(
+                                        settings, version, filter.manager_type
+                                    )
+                                ),
                             ),
                         )
                     ),
@@ -1903,8 +1963,11 @@ def manager_predicate(
             OrganisationFunktionRelation.rel_maal_uuid.in_(
                 uuid_shortcircuit(
                     primary_filter,
-                    select(KlasseRegistrering.klasse_id).where(
-                        class_predicate(settings, version, primary_filter)
+                    user_key_planner_hint(
+                        primary_filter,
+                        select(KlasseRegistrering.klasse_id).where(
+                            class_predicate(settings, version, primary_filter)
+                        ),
                     ),
                 )
             ),
@@ -2406,8 +2469,11 @@ def organisation_unit_predicate(
                     OrganisationEnhedRelation.rel_maal_uuid.in_(
                         uuid_shortcircuit(
                             filter.hierarchy,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.hierarchy)
+                            user_key_planner_hint(
+                                filter.hierarchy,
+                                select(KlasseRegistrering.klasse_id).where(
+                                    class_predicate(settings, version, filter.hierarchy)
+                                ),
                             ),
                         )
                     ),
@@ -2951,8 +3017,13 @@ def it_user_predicate(
                     OrganisationFunktionRelation.rel_maal_uuid.in_(
                         uuid_shortcircuit(
                             filter.itsystem,
-                            select(ITSystemRegistrering.itsystem_id).where(
-                                it_system_predicate(settings, version, filter.itsystem)
+                            user_key_planner_hint(
+                                filter.itsystem,
+                                select(ITSystemRegistrering.itsystem_id).where(
+                                    it_system_predicate(
+                                        settings, version, filter.itsystem
+                                    )
+                                ),
                             ),
                         )
                     ),
@@ -3073,8 +3144,11 @@ def it_user_predicate(
             OrganisationFunktionRelation.rel_maal_uuid.in_(
                 uuid_shortcircuit(
                     primary_filter,
-                    select(KlasseRegistrering.klasse_id).where(
-                        class_predicate(settings, version, primary_filter)
+                    user_key_planner_hint(
+                        primary_filter,
+                        select(KlasseRegistrering.klasse_id).where(
+                            class_predicate(settings, version, primary_filter)
+                        ),
                     ),
                 )
             ),
@@ -3802,8 +3876,11 @@ def rolebinding_predicate(
                     OrganisationFunktionRelation.rel_maal_uuid.in_(
                         uuid_shortcircuit(
                             filter.role,
-                            select(KlasseRegistrering.klasse_id).where(
-                                class_predicate(settings, version, filter.role)
+                            user_key_planner_hint(
+                                filter.role,
+                                select(KlasseRegistrering.klasse_id).where(
+                                    class_predicate(settings, version, filter.role)
+                                ),
                             ),
                         )
                     ),
