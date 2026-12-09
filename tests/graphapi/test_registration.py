@@ -5,6 +5,7 @@ from collections.abc import Callable
 from datetime import date
 from datetime import datetime
 from datetime import timedelta
+from typing import Any
 from uuid import UUID
 from uuid import uuid4
 
@@ -341,3 +342,69 @@ async def test_registration_models_filter_paginated(
     objects = response.data["registrations"]["objects"]
     assert {obj["model"] for obj in objects} == {"employee"}
     assert str(person_uuid) in {obj["uuid"] for obj in objects}
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+async def test_registration_includes_deletion(
+    graphapi_post: GraphAPIPost,
+    create_org_unit: Callable[..., UUID],
+    create_address: Callable[[dict[str, Any]], UUID],
+    email_unit_class: UUID,
+) -> None:
+    """Deleting an organisationfunktion-backed object shows up as a registration."""
+    org_unit = create_org_unit("test")
+    address = create_address(
+        {
+            "address_type": str(email_unit_class),
+            "org_unit": str(org_unit),
+            "value": "test@example.org",
+            "validity": {"from": "2000-01-01"},
+        }
+    )
+
+    response = graphapi_post(
+        """
+        mutation DeleteAddress($uuid: UUID!) {
+          address_delete(uuid: $uuid) {
+            uuid
+          }
+        }
+        """,
+        {"uuid": str(address)},
+    )
+    assert response.errors is None
+
+    response = graphapi_post(
+        """
+        query Registrations($filter: RegistrationFilter!) {
+          registrations(filter: $filter) {
+            objects {
+              model
+              note
+              ... on AddressRegistration {
+                validities(start: null, end: null) {
+                  value
+                }
+              }
+            }
+          }
+        }
+        """,
+        {"filter": {"uuids": [str(address)]}},
+    )
+    assert response.errors is None
+    assert response.data
+    assert response.data["registrations"]["objects"] == [
+        {
+            "model": "address",
+            "note": "Oprettet i MO",
+            "validities": [{"value": "test@example.org"}],
+        },
+        # The deletion registration has no note and no validities
+        {
+            "model": "address",
+            "note": "",
+            "validities": [],
+        },
+    ]

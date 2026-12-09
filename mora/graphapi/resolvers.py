@@ -34,6 +34,7 @@ from sqlalchemy import union
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.dialects.postgresql import TSTZMULTIRANGE
 from sqlalchemy.dialects.postgresql import TSTZRANGE
+from sqlalchemy.orm import aliased
 from sqlalchemy.types import Text
 from sqlalchemy.types import Uuid
 from strawberry import UNSET
@@ -4155,6 +4156,22 @@ async def registration_resolver(
         ]
 
         if table == OrganisationFunktionRegistrering:
+            # The funktionsnavn is looked up across all registrations of the
+            # object, rather than joined on this registration, as deletions
+            # create a "Slettet" registration without any attributes. The
+            # funktionsnavn never changes during the lifetime of an object.
+            registrering = aliased(OrganisationFunktionRegistrering)
+            funktionsnavn = (
+                select(OrganisationFunktionAttrEgenskaber.funktionsnavn)
+                .join(
+                    registrering,
+                    OrganisationFunktionAttrEgenskaber.organisationfunktion_registrering_id
+                    == registrering.id,
+                )
+                .where(registrering.uuid == table.uuid)
+                .limit(1)
+                .scalar_subquery()
+            )
             model = case(
                 # Mapping from LoRa funktionsnavn to GraphQL names
                 {
@@ -4169,13 +4186,11 @@ async def registration_resolver(
                     "owner": "owner",
                     "Relateret Enhed": "related",
                 },
-                value=OrganisationFunktionAttrEgenskaber.funktionsnavn.cast(Text),
+                value=funktionsnavn.cast(Text),
                 else_="unknown",
             )
             query = select(model.label("model"), *common_fields).where(
-                OrganisationFunktionAttrEgenskaber.organisationfunktion_registrering_id
-                == table.id,
-                registration_predicate(table, filter),
+                registration_predicate(table, filter)
             )
             # This is the only table backing multiple models, so it is the only
             # one whose rows need filtering by model; the others are pinned by
