@@ -1420,6 +1420,16 @@ def employee_address_type_facet(create_facet: Callable[[dict[str, Any]], UUID]) 
 
 
 @pytest.fixture
+def org_unit_address_type_facet(create_facet: Callable[[dict[str, Any]], UUID]) -> UUID:
+    return create_facet(
+        {
+            "user_key": "org_unit_address_type",
+            "validity": {"from": "1970-01-01"},
+        }
+    )
+
+
+@pytest.fixture
 def adresse_post_employee_class(
     employee_address_type_facet: UUID,
     create_class: Callable[[dict[str, Any]], UUID],
@@ -1430,6 +1440,22 @@ def adresse_post_employee_class(
             "name": "Postadresse",
             "facet_uuid": employee_address_type_facet,
             "scope": "DAR",
+            "validity": {"from": "1970-01-01"},
+        }
+    )
+
+
+@pytest.fixture
+def email_unit_class(
+    org_unit_address_type_facet: UUID,
+    create_class: Callable[[dict[str, Any]], UUID],
+) -> UUID:
+    return create_class(
+        {
+            "user_key": "EmailUnit",
+            "name": "Email",
+            "facet_uuid": org_unit_address_type_facet,
+            "scope": "EMAIL",
             "validity": {"from": "1970-01-01"},
         }
     )
