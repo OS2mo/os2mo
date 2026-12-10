@@ -3,9 +3,11 @@
 """Strawberry types describing the MO graph - Related Unit."""
 
 from textwrap import dedent
+from typing import Annotated
 from uuid import UUID
 
 import strawberry
+from more_itertools import one
 
 from mora.graphapi.gmodels.mo import OrganisationUnitRead
 from mora.graphapi.gmodels.mo.details import RelatedUnitRead
@@ -65,6 +67,48 @@ class RelatedUnit:
     async def type(self, root: RelatedUnitRead) -> str:
         """Implemented for backwards compatability."""
         return root.type_
+
+    @strawberry.field(
+        description=dedent(
+            """
+            The organisation unit which `org_unit` is related to.
+
+            A related unit relates two organisation units, neither before the other.
+            Given either of them, this is the other.
+            `null` if `org_unit` is not one of the related organisation units.
+
+            Examples:
+            * The relations of a unit, and the units it is related to:
+            ```graphql
+            query RelatedUnits($org_unit: UUID!) {
+              related_units(filter: {org_unit: {uuids: [$org_unit]}}) {
+                objects {
+                  current {
+                    other_org_unit_response(org_unit: $org_unit) {
+                      current { name }
+                    }
+                  }
+                }
+              }
+            }
+            ```
+            """
+        ),
+    )
+    async def other_org_unit_response(
+        self,
+        root: RelatedUnitRead,
+        org_unit: Annotated[
+            UUID,
+            strawberry.argument(
+                description="UUID of either related organisation unit."
+            ),
+        ],
+    ) -> Response[LazyOrganisationUnit] | None:
+        if org_unit not in root.org_unit_uuids:
+            return None
+        other = one(uuid for uuid in root.org_unit_uuids if uuid != org_unit)
+        return Response(model=OrganisationUnitRead, uuid=other)  # type: ignore
 
     org_units_response: Paged[Response[LazyOrganisationUnit]] = strawberry.field(
         resolver=to_paged_response(OrganisationUnitRead)(

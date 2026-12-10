@@ -12,6 +12,7 @@ from more_itertools import one
 
 from tests.conftest import CreateRawRelatedUnit
 from tests.conftest import GQLResponse
+from tests.conftest import SetAuth
 
 from ..conftest import GraphAPIPost
 
@@ -29,6 +30,9 @@ def test_query_all(graphapi_post: GraphAPIPost):
                         uuid
                         user_key
                         org_unit_uuids
+                        other_org_unit_response(
+                            org_unit: "2874e1dc-85e6-4269-823a-e1125484dfd3"
+                        ) { uuid }
                         type
                         validity {from to}
                     }
@@ -39,6 +43,72 @@ def test_query_all(graphapi_post: GraphAPIPost):
     response = graphapi_post(query)
     assert response.errors is None
     assert response.data
+
+
+@pytest.fixture
+def read_other_org_unit(
+    graphapi_post: GraphAPIPost,
+) -> Callable[[UUID, UUID], dict[str, Any] | None]:
+    """Read the unit on the other side of a related unit, given one of its units."""
+
+    def inner(relation_uuid: UUID, org_unit: UUID) -> dict[str, Any] | None:
+        response = graphapi_post(
+            """
+            query ReadOtherOrgUnit($relation_uuid: UUID!, $org_unit: UUID!) {
+                related_units(filter: {uuids: [$relation_uuid]}) {
+                    objects {
+                        current {
+                            other_org_unit_response(org_unit: $org_unit) {
+                                uuid
+                                current { user_key }
+                            }
+                        }
+                    }
+                }
+            }
+            """,
+            {"relation_uuid": str(relation_uuid), "org_unit": str(org_unit)},
+        )
+        assert response.errors is None
+        return one(response.data["related_units"]["objects"])["current"][
+            "other_org_unit_response"
+        ]
+
+    return inner
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+async def test_other_org_unit_of_another_unit(
+    create_org_unit: Callable[..., UUID],
+    create_raw_related_unit: CreateRawRelatedUnit,
+    read_other_org_unit: Callable[[UUID, UUID], dict[str, Any] | None],
+) -> None:
+    """A unit which is not related by the related unit has no other unit."""
+    uuid = await create_raw_related_unit([create_org_unit("a"), create_org_unit("b")])
+
+    assert read_other_org_unit(uuid, create_org_unit("c")) is None
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+async def test_a_reader_reads_the_other_unit_of_a_related_unit(
+    set_auth: SetAuth,
+    create_org_unit: Callable[..., UUID],
+    create_raw_related_unit: CreateRawRelatedUnit,
+    read_other_org_unit: Callable[[UUID, UUID], dict[str, Any] | None],
+) -> None:
+    """The Reader policy grants the other unit of related units."""
+    a = create_org_unit("a")
+    b = create_org_unit("b")
+    # Related as the admin, before the caller is switched
+    uuid = await create_raw_related_unit([a, b])
+
+    set_auth({"reader"}, uuid4())
+    assert read_other_org_unit(uuid, a) == {
+        "uuid": str(b),
+        "current": {"user_key": "b"},
+    }
 
 
 @pytest.mark.integration_test
@@ -288,6 +358,7 @@ async def test_related_unit_create(
     create_org_unit: Callable[..., UUID],
     create_related_unit: Callable[[dict[str, Any]], GQLResponse],
     read_related_unit: Callable[..., list[dict[str, Any]]],
+    read_other_org_unit: Callable[[UUID, UUID], dict[str, Any] | None],
 ) -> None:
     a = create_org_unit("a")
     b = create_org_unit("b")
@@ -305,6 +376,15 @@ async def test_related_unit_create(
             "validity": {"from": "2020-01-01T00:00:00+01:00", "to": None},
         }
     ]
+    # Either unit gives the other
+    assert read_other_org_unit(uuid, a) == {
+        "uuid": str(b),
+        "current": {"user_key": "b"},
+    }
+    assert read_other_org_unit(uuid, b) == {
+        "uuid": str(a),
+        "current": {"user_key": "a"},
+    }
 
 
 @pytest.mark.integration_test

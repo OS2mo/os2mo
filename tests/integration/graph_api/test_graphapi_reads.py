@@ -6,6 +6,7 @@ from hypothesis import given
 from hypothesis import note
 from hypothesis import settings
 from hypothesis import strategies as st
+from hypothesis_graphql import nodes
 from hypothesis_graphql import strategies as gql_st
 from more_itertools import all_equal
 
@@ -73,7 +74,13 @@ def test_queries(data, field, graphapi_post: GraphAPIPost):
     response, while errors are None.
     """
     query = data.draw(
-        gql_st.query(str(get_schema(LATEST_VERSION)), fields=[field]).filter(
+        gql_st.query(
+            str(get_schema(LATEST_VERSION)),
+            fields=[field],
+            # Arguments such as `other_org_unit_response(org_unit: UUID!)` require
+            # UUIDs to be generated
+            custom_scalars={"UUID": st.uuids().map(str).map(nodes.String)},
+        ).filter(
             lambda query: (
                 "from_date: null" not in query
                 # For details, see: tests/graphapi/test_registration.py
