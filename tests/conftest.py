@@ -41,12 +41,16 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette_context import request_cycle_context
 
+from mora import common
 from mora import db
+from mora import mapping
+from mora import util
 from mora.app import create_app
 from mora.auth import middleware as auth_middleware
 from mora.auth.keycloak.oidc import Token
 from mora.auth.keycloak.oidc import fetch_token
 from mora.auth.keycloak.oidc import token_getter
+from mora.common import get_connector
 from mora.config import get_settings
 from mora.graphapi import schema
 from mora.graphapi.gmodels.mo import Validity as GValidity
@@ -1144,6 +1148,35 @@ def update_engagement(
         assert response.errors is None
         assert response.data
         return UUID(response.data["engagement_update"]["uuid"])
+
+    return inner
+
+
+CreateRawRelatedUnit = Callable[[list[UUID]], Awaitable[UUID]]
+
+
+@pytest.fixture
+def create_raw_related_unit(
+    another_transaction: AnotherTransaction, root_org: UUID
+) -> CreateRawRelatedUnit:
+    """Create a related unit directly in LoRa, relating any number of units.
+
+    Unlike the mutators, which relate exactly two units, this can create
+    malformed related units.
+    """
+
+    async def inner(units: list[UUID]) -> UUID:
+        payload = common.create_organisationsfunktion_payload(
+            funktionsnavn=mapping.RELATED_UNIT_KEY,
+            valid_from=util.parsedatetime("2020-01-01"),
+            valid_to=util.POSITIVE_INFINITY,
+            brugervendtnoegle="raw",
+            tilknyttedebrugere=[],
+            tilknyttedeorganisationer=[str(root_org)],
+            tilknyttedeenheder=[str(unit) for unit in units],
+        )
+        async with another_transaction():
+            return UUID(await get_connector().organisationfunktion.create(payload))
 
     return inner
 

@@ -1391,6 +1391,74 @@ class RelatedUnitsUpdate(UUIDBase):
         }
 
 
+class RelatedUnitCreate(UUIDBase):
+    """Model representing a related unit creation."""
+
+    org_unit_a: UUID = Field(
+        description="UUID of one of the two organisation units to relate."
+    )
+    org_unit_b: UUID = Field(
+        description=(
+            "UUID of the other organisation unit to relate. Neither unit comes "
+            "before the other, so it makes no difference which is which."
+        )
+    )
+    user_key: str | None = Field(
+        None,
+        description=(
+            "User key for the relation. Defaults to the user keys of the units, as "
+            "'{org_unit_a} <-> {org_unit_b}'. As units may be related more than "
+            "once, set it to tell the relations apart, e.g. by the integration "
+            "creating it."
+        ),
+    )
+    validity: RAValidity = Field(description="Validity range for the related unit.")
+
+    def to_handler_dict(self) -> dict:
+        return {
+            "uuid": self.uuid,
+            "user_key": self.user_key,
+            "org_units": [gen_uuid(self.org_unit_a), gen_uuid(self.org_unit_b)],
+            "validity": {
+                "from": self.validity.from_date.date().isoformat(),
+                "to": self.validity.to_date.date().isoformat()
+                if self.validity.to_date
+                else None,
+            },
+        }
+
+
+class RelatedUnitUpdate(UUIDBase):
+    """Model representing a related unit update.
+
+    The units of a related unit cannot be changed, as a relation between other
+    units is another relation: terminate it and create the other instead.
+    """
+
+    uuid: UUID = Field(description="UUID of the related unit to update.")
+    user_key: str | None = Field(None, description="User key for the relation.")
+    validity: RAValidity = Field(description="Validity range for the related unit.")
+
+    def to_handler_dict(self) -> dict:
+        data_dict = {
+            "uuid": self.uuid,
+            "user_key": self.user_key,
+            "validity": {
+                "from": self.validity.from_date.date().isoformat(),
+                "to": self.validity.to_date.date().isoformat()
+                if self.validity.to_date
+                else None,
+            },
+        }
+        return {k: v for k, v in data_dict.items() if v is not None}
+
+
+class RelatedUnitTerminate(ValidityTerminate):
+    """Model representing a related unit termination."""
+
+    uuid: UUID = Field(description="UUID for the related unit we want to terminate.")
+
+
 # Rolebindings
 # ------------
 

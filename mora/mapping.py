@@ -6,6 +6,7 @@ import operator
 import typing
 from contextlib import suppress
 
+from more_itertools import first
 from os2mo_http_trigger_protocol import EventType  # noqa
 from os2mo_http_trigger_protocol import RequestType  # noqa
 
@@ -309,6 +310,14 @@ ASSOCIATED_ORG_UNIT_FIELD = FieldTuple(
     type=FieldTypes.ADAPTED_ZERO_TO_MANY,
 )
 
+
+def related_unit_user_key(*units: dict) -> str:
+    """The default user-key of a related unit, from its units in LoRa."""
+    return " <-> ".join(
+        first(ORG_UNIT_EGENSKABER_FIELD(unit))["brugervendtnoegle"] for unit in units
+    )
+
+
 ASSOCIATED_FUNCTION_FIELD = FieldTuple(
     path=("relationer", "tilknyttedefunktioner"),
     type=FieldTypes.ADAPTED_ZERO_TO_MANY,
@@ -505,6 +514,13 @@ ASSOCIATION_FIELDS = {
     SINGLE_ADDRESS_FIELD,
     PRIMARY_FIELD,
     SINGLE_ITSYSTEM_FIELD,
+}
+
+RELATED_UNIT_FIELDS = {
+    ORG_FUNK_EGENSKABER_FIELD,
+    ORG_FUNK_GYLDIGHED_FIELD,
+    ASSOCIATED_ORG_UNIT_FIELD,
+    ASSOCIATED_ORG_FIELD,
 }
 
 ROLE_FIELDS = {

@@ -151,7 +151,10 @@ from .inputs import OwnerCreateInput
 from .inputs import OwnerTerminateInput
 from .inputs import OwnerUpdateInput
 from .inputs import PolicyStateInput
+from .inputs import RelatedUnitCreateInput
 from .inputs import RelatedUnitsUpdateInput
+from .inputs import RelatedUnitTerminateInput
+from .inputs import RelatedUnitUpdateInput
 from .inputs import RoleBindingCreateInput
 from .inputs import RolebindingRuleCreateInput
 from .inputs import RolebindingRuleDeleteInput
@@ -196,6 +199,9 @@ from .paged import LimitType
 from .paged import Paged
 from .policy_api import Policy
 from .policy_api import load_policies
+from .related_units import create_related_unit
+from .related_units import terminate_related_unit
+from .related_units import update_related_unit
 from .related_units import update_related_units
 from .resolvers import address_resolver
 from .resolvers import association_resolver
@@ -1303,7 +1309,38 @@ class Mutation:
     # -------------
 
     @strawberry.mutation(
+        description="Creates a related unit relation.",
+    )
+    async def related_unit_create(
+        self, input: RelatedUnitCreateInput
+    ) -> Response[RelatedUnit]:
+        return uuid2response(
+            await create_related_unit(input.to_pydantic()), RelatedUnitRead
+        )
+
+    @strawberry.mutation(
+        description="Updates a related unit relation.",
+    )
+    async def related_unit_update(
+        self, input: RelatedUnitUpdateInput
+    ) -> Response[RelatedUnit]:
+        return uuid2response(
+            await update_related_unit(input.to_pydantic()), RelatedUnitRead
+        )
+
+    @strawberry.mutation(
+        description="Terminates a related unit relation.",
+    )
+    async def related_unit_terminate(
+        self, input: RelatedUnitTerminateInput
+    ) -> Response[RelatedUnit]:
+        return uuid2response(
+            await terminate_related_unit(input.to_pydantic()), RelatedUnitRead
+        )
+
+    @strawberry.mutation(
         description="Updates relations for an org_unit.",
+        deprecation_reason="Use `related_unit_create`, `related_unit_update` and `related_unit_terminate` instead.",
     )
     async def related_units_update(
         self, input: RelatedUnitsUpdateInput
