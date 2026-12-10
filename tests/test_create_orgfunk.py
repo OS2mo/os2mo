@@ -1,5 +1,7 @@
 # SPDX-FileCopyrightText: Magenta ApS <https://magenta.dk>
 # SPDX-License-Identifier: MPL-2.0
+from datetime import datetime
+
 from mora.common import create_organisationsfunktion_payload
 
 
@@ -100,8 +102,8 @@ def test_create_organisation_full():
     }
 
     funktionsnavn = "funktionsnavn"
-    valid_from = "2016-01-01T00:00:00+01:00"
-    valid_to = "2018-01-01T00:00:00+01:00"
+    valid_from = datetime.fromisoformat("2016-01-01T00:00:00+01:00")
+    valid_to = datetime.fromisoformat("2018-01-01T00:00:00+01:00")
     brugervendtnoegle = "brugervendtnoegle"
     tilknyttedebrugere = [
         "0b745aa2-6cf8-44a7-a7bc-9b7f75ce0ad6",
@@ -185,8 +187,8 @@ def test_create_organisationfunktion_minimal():
     }
 
     funktionsnavn = "funktionsnavn"
-    valid_from = "2016-01-01T00:00:00+01:00"
-    valid_to = "2018-01-01T00:00:00+01:00"
+    valid_from = datetime.fromisoformat("2016-01-01T00:00:00+01:00")
+    valid_to = datetime.fromisoformat("2018-01-01T00:00:00+01:00")
     brugervendtnoegle = "brugervendtnoegle"
     tilknyttedebrugere = ["0b745aa2-6cf8-44a7-a7bc-9b7f75ce0ad6"]
     tilknyttedeorganisationer = ["f494ad89-039d-478e-91f2-a63566554bd6"]
