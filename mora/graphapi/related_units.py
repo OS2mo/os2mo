@@ -94,8 +94,8 @@ async def _map_org_units(origin: UUID | str, req: dict) -> dict[str, list[UUID |
     creations = [
         common.create_organisationsfunktion_payload(
             mapping.RELATED_UNIT_KEY,
-            date,  # type: ignore
-            util.POSITIVE_INFINITY,  # type: ignore
+            date,
+            util.POSITIVE_INFINITY,
             "{} <-> {}".format(
                 mapping.ORG_UNIT_EGENSKABER_FIELD(units[origin])[0][
                     "brugervendtnoegle"

@@ -376,8 +376,8 @@ def associated_orgfunc(uuid: str, orgfunc_type: mapping.MoOrgFunk) -> dict[str, 
 
 def create_organisationsfunktion_payload(
     funktionsnavn: str,
-    valid_from: str,
-    valid_to: str,
+    valid_from: datetime.datetime,
+    valid_to: datetime.datetime,
     brugervendtnoegle: str,
     tilknyttedeorganisationer: list[str],
     tilknyttedebrugere: list[str] | None = None,
