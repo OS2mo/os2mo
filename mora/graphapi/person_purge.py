@@ -575,7 +575,7 @@ async def send_purge_events(
         )
 
 
-async def purge_employee(session: AsyncSession, person: UUID) -> None:
+async def purge_person(session: AsyncSession, person: UUID) -> None:
     """
     Purge a person and every org function belonging to them.
 
@@ -594,7 +594,7 @@ async def purge_employee(session: AsyncSession, person: UUID) -> None:
 
     Raises:
         HTTPException: E_USER_NOT_FOUND if the person does not exist, or
-            V_PURGE_EMPLOYEE_REFUSED, listing the refused org functions, if
+            V_PURGE_PERSON_REFUSED, listing the refused org functions, if
             any are refused.
     """
     if await session.scalar(select(Bruger.id).where(Bruger.id == person)) is None:
@@ -628,7 +628,7 @@ async def purge_employee(session: AsyncSession, person: UUID) -> None:
         if decision in (PurgeDecision.REFUSE_ACTIVE, PurgeDecision.REFUSE_FOREIGN)
     ]
     if refused:
-        exceptions.ErrorCodes.V_PURGE_EMPLOYEE_REFUSED(refused=refused)
+        exceptions.ErrorCodes.V_PURGE_PERSON_REFUSED(refused=refused)
 
     deleted = {
         uuid for uuid, decision in decisions.items() if decision == PurgeDecision.DELETE

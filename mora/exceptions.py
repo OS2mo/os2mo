@@ -65,9 +65,9 @@ class ErrorCodes(Enum):
         400,
         "Cannot terminate unit with active addresses.",
     )
-    V_PURGE_EMPLOYEE_REFUSED = (
+    V_PURGE_PERSON_REFUSED = (
         400,
-        "Cannot purge employee with active or foreign related org functions.",
+        "Cannot purge person with active or foreign related org functions.",
     )
     V_DATE_OUTSIDE_ORG_UNIT_RANGE = (
         400,

@@ -155,7 +155,7 @@ def purge(graphapi_post: GraphAPIPost) -> Callable[[UUID], GQLResponse]:
         return graphapi_post(
             """
             mutation PurgeEmployee($uuid: UUID!) {
-                employee_purge(uuid: $uuid)
+                person_purge_all(uuid: $uuid)
             }
             """,
             {"uuid": str(person)},
@@ -217,7 +217,7 @@ def refused(response: GQLResponse) -> list[dict[str, str]]:
     assert response.data is None
     assert response.errors is not None
     error_context = one(response.errors)["extensions"]["error_context"]
-    assert error_context["error_key"] == "V_PURGE_EMPLOYEE_REFUSED"
+    assert error_context["error_key"] == "V_PURGE_PERSON_REFUSED"
     return error_context["refused"]
 
 
@@ -303,7 +303,7 @@ async def test_purge_deletes_the_persons_own_org_functions(
 
     # Assert
     assert response.errors is None
-    assert response.data == {"employee_purge": str(person)}
+    assert response.data == {"person_purge_all": str(person)}
     assert not await exists(person)
     for uuid in own:
         assert not await exists(uuid)
