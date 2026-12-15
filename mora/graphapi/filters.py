@@ -823,6 +823,20 @@ class OrganisationUnitFilter(BaseFilter):
         ),
     )
 
+    related_to: OrganisationUnitFilter | None = strawberry.field(
+        default=UNSET,
+        description=dedent(
+            """\
+            Select organisation units related to other organisation units matching
+            the given filter, through related units.
+
+            Set to `None` to find units without related units.
+            Set to `{}` to find units related to any unit existing within the
+            validity of the nested filter.
+            """
+        ),
+    )
+
     hierarchy: ClassFilter | None = strawberry.field(
         default=None,
         description=dedent(

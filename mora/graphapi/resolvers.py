@@ -2588,6 +2588,74 @@ def organisation_unit_predicate(
             )
         )
 
+    # Related to
+    if filter.related_to is not UNSET:
+        # The units of related units, by the related unit. Kept in a subquery of
+        # its own, as the period clause names the `virkning` of its table bare.
+        others = select(
+            OrganisationFunktionRelation.organisationfunktion_registrering_id,
+            OrganisationFunktionRelation.rel_maal_uuid,
+        ).where(
+            OrganisationFunktionRelation.rel_type
+            == OrganisationFunktionRelationKode.tilknyttedeenheder,
+            _get_active_period_clause(OrganisationFunktionRelation, filter),
+        )
+        if filter.related_to is not None:
+            others = others.where(
+                OrganisationFunktionRelation.rel_maal_uuid.in_(
+                    uuid_shortcircuit(
+                        filter.related_to,
+                        select(
+                            OrganisationEnhedRegistrering.organisationenhed_id
+                        ).where(
+                            organisation_unit_predicate(
+                                settings, version, filter.related_to
+                            )
+                        ),
+                    )
+                )
+            )
+        other = others.subquery()
+        # The units related to another of the units of a related unit
+        related = (
+            select(OrganisationFunktionRelation.rel_maal_uuid)
+            .join(
+                other,
+                and_(
+                    other.c.organisationfunktion_registrering_id
+                    == OrganisationFunktionRelation.organisationfunktion_registrering_id,
+                    other.c.rel_maal_uuid != OrganisationFunktionRelation.rel_maal_uuid,
+                ),
+            )
+            .join(
+                OrganisationFunktionRegistrering,
+                OrganisationFunktionRegistrering.id
+                == OrganisationFunktionRelation.organisationfunktion_registrering_id,
+            )
+            .where(
+                OrganisationFunktionRelation.rel_type
+                == OrganisationFunktionRelationKode.tilknyttedeenheder,
+                _get_active_period_clause(OrganisationFunktionRelation, filter),
+                related_unit_predicate(
+                    settings,
+                    version,
+                    RelatedUnitFilter(
+                        from_date=filter.from_date,
+                        to_date=filter.to_date,
+                        registration_time=filter.registration_time,
+                    ),
+                ),
+            )
+        )
+        if filter.related_to is None:
+            predicates.append(
+                OrganisationEnhedRegistrering.organisationenhed_id.not_in(related)
+            )
+        else:
+            predicates.append(
+                OrganisationEnhedRegistrering.organisationenhed_id.in_(related)
+            )
+
     # Ancestor
     if filter.ancestor is not UNSET:
         # Find all matching parents and then recursively find their children.
