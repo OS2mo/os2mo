@@ -59,6 +59,7 @@ from ..seed_resolver import strip_args
 from ..utils import uuid2list
 from ..validity import Validity
 from .utils import gen_uuid_field_deprecation
+from .utils import record_related_unit_perspective
 from .utils import to_arbitrary_only
 from .utils import to_list
 from .utils import to_only
@@ -940,17 +941,19 @@ class OrganisationUnit:
     )
 
     related_units_response: Paged[Response[LazyRelatedUnit]] = strawberry.field(
-        resolver=to_paged_response(RelatedUnitRead)(
-            seed_resolver(
-                related_unit_resolver,
-                {
-                    "org_unit": lambda root: OrganisationUnitFilter(
-                        uuids=[root.uuid],
-                        from_date=None,
-                        to_date=None,
-                    )
-                },
-                strip={"org_units"},
+        resolver=record_related_unit_perspective(
+            to_paged_response(RelatedUnitRead)(
+                seed_resolver(
+                    related_unit_resolver,
+                    {
+                        "org_unit": lambda root: OrganisationUnitFilter(
+                            uuids=[root.uuid],
+                            from_date=None,
+                            to_date=None,
+                        )
+                    },
+                    strip={"org_units"},
+                )
             )
         ),
         description=dedent(
@@ -961,17 +964,19 @@ class OrganisationUnit:
     )
 
     related_units: list[LazyRelatedUnit] = strawberry.field(
-        resolver=to_list(
-            seed_resolver(
-                related_unit_resolver,
-                {
-                    "org_unit": lambda root: OrganisationUnitFilter(
-                        uuids=[root.uuid],
-                        from_date=None,
-                        to_date=None,
-                    )
-                },
-                strip={"org_units"},
+        resolver=record_related_unit_perspective(
+            to_list(
+                seed_resolver(
+                    related_unit_resolver,
+                    {
+                        "org_unit": lambda root: OrganisationUnitFilter(
+                            uuids=[root.uuid],
+                            from_date=None,
+                            to_date=None,
+                        )
+                    },
+                    strip={"org_units"},
+                )
             )
         ),
         description=dedent(

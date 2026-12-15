@@ -6,10 +6,12 @@ from textwrap import dedent
 from uuid import UUID
 
 import strawberry
+from more_itertools import one
 
 from mora.graphapi.gmodels.mo import OrganisationUnitRead
 from mora.graphapi.gmodels.mo.details import RelatedUnitRead
 
+from ..context import MOInfo
 from ..lazy import LazyOrganisationUnit
 from ..paged import Paged
 from ..resolvers import organisation_unit_resolver
@@ -17,6 +19,7 @@ from ..response import Response
 from ..seed_resolver import seed_resolver
 from ..validity import Validity
 from .utils import gen_uuid_field_deprecation
+from .utils import get_related_unit_perspective
 from .utils import to_list
 from .utils import to_paged_response
 
@@ -65,6 +68,51 @@ class RelatedUnit:
     async def type(self, root: RelatedUnitRead) -> str:
         """Implemented for backwards compatability."""
         return root.type_
+
+    @strawberry.field(
+        description=dedent(
+            """
+            The organisation unit on the other side of the related unit.
+
+            A related unit relates two organisation units, neither before the other,
+            so the other one is only known when the related unit is reached from an
+            organisation unit, e.g. through `related_units_response` of `org_units`.
+            Reaching it otherwise is an error.
+
+            Examples:
+            * Organisation units, and the units they are related to:
+            ```graphql
+            query RelatedUnits {
+              org_units {
+                objects {
+                  current {
+                    name
+                    related_units_response {
+                      objects {
+                        current {
+                          other_org_unit_response { current { name } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            ```
+            """
+        ),
+    )
+    async def other_org_unit_response(
+        self, root: RelatedUnitRead, info: MOInfo
+    ) -> Response[LazyOrganisationUnit] | None:
+        org_unit = get_related_unit_perspective(info)
+        if org_unit is None:
+            raise ValueError(
+                "The other organisation unit of a related unit is only known when "
+                "reached from an organisation unit"
+            )
+        other = one(uuid for uuid in root.org_unit_uuids if uuid != org_unit)
+        return Response(model=OrganisationUnitRead, uuid=other)  # type: ignore
 
     org_units_response: Paged[Response[LazyOrganisationUnit]] = strawberry.field(
         resolver=to_paged_response(OrganisationUnitRead)(

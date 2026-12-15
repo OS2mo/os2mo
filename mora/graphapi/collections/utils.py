@@ -6,6 +6,7 @@ from collections.abc import Awaitable
 from collections.abc import Callable
 from functools import partial
 from functools import wraps
+from inspect import signature
 from itertools import chain
 from textwrap import dedent
 from typing import Any
@@ -190,3 +191,33 @@ list_to_optional_field_warning = dedent(
     This field will probably become an optional entity instead of a list in the future.
     """
 )
+
+
+def record_related_unit_perspective(resolver: Callable) -> Callable:
+    """Record the organisation unit whose related units the resolver resolves.
+
+    Related units are shared between their units, so a related unit cannot tell
+    which of its units it was reached from. The path of the field can, as each
+    related unit beneath it was reached from the organisation unit at the root.
+    """
+
+    async def recording_resolver(
+        *args: Any, root: Any, info: MOInfo, **kwargs: Any
+    ) -> Any:
+        info.context.related_unit_perspectives[tuple(info.path.as_list())] = root.uuid
+        return await resolver(*args, root=root, info=info, **kwargs)
+
+    recording_resolver.__signature__ = signature(resolver)  # type: ignore[attr-defined]
+    return recording_resolver
+
+
+def get_related_unit_perspective(info: MOInfo) -> UUID | None:
+    """Get the organisation unit the related unit at the path was reached from."""
+    path = info.path.as_list()
+    perspectives = info.context.related_unit_perspectives
+    # The nearest one, as related units may be nested within other related units
+    for end in range(len(path) - 1, 0, -1):
+        perspective = perspectives.get(tuple(path[:end]))
+        if perspective is not None:
+            return perspective
+    return None

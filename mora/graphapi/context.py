@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Magenta ApS <https://magenta.dk>
 # SPDX-License-Identifier: MPL-2.0
 from dataclasses import dataclass
+from dataclasses import field
 from typing import TypeAlias
 from uuid import UUID
 
@@ -64,6 +65,11 @@ class MOContext(BaseContext):
     dataloaders: MOLoaders
     settings: Settings
     _token: Token | None = None
+    # The organisation unit whose related units are resolved at a path, letting
+    # the related units beneath it tell which of their units is the other one
+    related_unit_perspectives: dict[tuple[str | int, ...], UUID] = field(
+        default_factory=dict
+    )
 
     @property
     def token(self) -> Token:
