@@ -26,6 +26,7 @@ from mora.amqp import start_event_generator  # pragma: no cover
 from mora.db import AMQPSubsystem  # pragma: no cover
 from mora.db import PgSnapshot  # pragma: no cover
 from mora.db import create_sessionmaker  # pragma: no cover
+from mora.maintenance import merge_classes  # pragma: no cover
 from oio_rest.config import get_settings as oio_rest_get_settings  # pragma: no cover
 
 from . import amqp as amqp_subsystem  # pragma: no cover
@@ -173,6 +174,44 @@ def start() -> None:  # pragma: no cover
     """Start the event generator."""
     with contextlib.suppress(KeyboardInterrupt):
         asyncio.run(start_event_generator(sessionmaker, settings))
+
+
+@cli.group()
+def classes():  # pragma: no cover
+    """Commands for maintaining classes."""
+
+
+@classes.command()
+@click.argument("original", type=click.UUID)
+@click.argument("duplicate", type=click.UUID)
+@click.option(
+    "--dry-run",
+    is_flag=True,
+    help="Roll back instead of committing.",
+)
+def merge(original, duplicate, dry_run) -> None:  # pragma: no cover
+    """Merge the DUPLICATE class into ORIGINAL.
+
+    Point every reference to DUPLICATE at ORIGINAL, then delete DUPLICATE.
+
+    WARNING: this rewrites history, which MO otherwise never does. Only use it
+    for classes that are semantically the same.
+    """
+
+    async def _merge():  # pragma: no cover
+        async with sessionmaker() as session:
+            try:
+                await merge_classes(session, original, duplicate)
+            except ValueError as error:
+                raise click.ClickException(str(error)) from error
+            if dry_run:
+                await session.rollback()
+                click.echo(f"Would merge {duplicate} into {original}")
+                return
+            await session.commit()
+            click.echo(f"Merged {duplicate} into {original}")
+
+    asyncio.run(_merge())
 
 
 if __name__ == "__main__":  # pragma: no cover
