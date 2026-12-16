@@ -98,9 +98,8 @@ extend-select = ["I"]
 force-single-line = true
 
 [tool.coverage.run]
-# coverage does not work properly with the mixed concurrency strategies of
-# fastapi, strawberry and (async) sqlalchemy by default.
-concurrency = ["greenlet", "thread"]
+# TODO: Remove this override when Python 3.14+ makes sysmon the default.
+core = "sysmon"
 
 [tool.coverage.report]
 exclude_also = [
