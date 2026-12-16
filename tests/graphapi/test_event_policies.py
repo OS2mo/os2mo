@@ -55,7 +55,7 @@ async def test_a_reader_reads_the_fields_of_a_listener(
     set_auth: SetAuth, graphapi_post: GraphAPIPost, listener: UUID
 ) -> None:
     """The seeded Reader policy grants a reader what the role used to."""
-    set_auth({"reader"}, uuid4())
+    set_auth({"os2mo-reader"}, uuid4())
 
     response = graphapi_post(
         """
@@ -108,7 +108,7 @@ async def test_a_reader_reads_the_fields_of_a_namespace(
     set_auth: SetAuth, graphapi_post: GraphAPIPost
 ) -> None:
     """The seeded Reader policy grants a reader what the role used to."""
-    set_auth({"reader"}, uuid4())
+    set_auth({"os2mo-reader"}, uuid4())
 
     response = graphapi_post(
         """
@@ -159,7 +159,7 @@ async def test_a_reader_reads_the_fields_of_an_event(
     set_auth: SetAuth, graphapi_post: GraphAPIPost, listener: UUID
 ) -> None:
     """Only the owner of a listener sees its events, so the reader owns it."""
-    set_auth({"reader"}, BRUCE_UUID)
+    set_auth({"os2mo-reader"}, BRUCE_UUID)
 
     response = graphapi_post(
         """
@@ -194,7 +194,7 @@ async def test_a_reader_reads_the_fields_of_a_rerun_event(
 ) -> None:
     """A reader reads the fields of the events a rerun hands back."""
     await set_write_rules(role="rerunner", mutator="event_rerun", condition="true")
-    set_auth({"rerunner", "reader"}, uuid4())
+    set_auth({"rerunner", "os2mo-reader"}, uuid4())
 
     response = graphapi_post("mutation { event_rerun(input: {}) { subject } }")
 

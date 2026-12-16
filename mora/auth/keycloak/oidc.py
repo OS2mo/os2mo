@@ -16,7 +16,6 @@ from mora import config
 from mora.auth.exceptions import AuthenticationError
 from mora.auth.exceptions import AuthorizationError
 from mora.auth.keycloak.models import Token
-from mora.mapping import ADMIN
 
 logger = get_logger()
 
@@ -69,11 +68,7 @@ def get_auth_dependency(
                 "jti": "25dbb58d-b3cb-4880-8b51-8b92ada4528a",
                 "name": "Bruce Lee",
                 "preferred_username": "bruce",
-                "realm_access": {
-                    "roles": [
-                      "admin"
-                  ]
-                },
+                "roles": ["os2mo-admin"],
                 "scope": "email profile",
                 "session_state": "d94f8dc3-d930-49b3-a9dd-9cdc1893b86a",
                 "sub": "c420894f-36ba-4cd5-b4f8-1b24bd8c53db",
@@ -175,8 +170,7 @@ async def rbac_admin(token: Token = Depends(fetch_token)):
 
     :param token: selected JSON values from the Keycloak token
     """
-    roles = token.realm_access.roles
-    if ADMIN in roles:
+    if "os2mo-admin" in token.roles:
         logger.debug("User has admin role - write permission granted")
         return
 
@@ -206,9 +200,7 @@ def token_getter(request: Request) -> Callable[[], Awaitable[Token]]:
 
 def service_api_auth(token: Token = Depends(fetch_token)) -> None:
     """Check if the Service API role is set."""
-    roles = token.realm_access.roles
-
-    if "service_api" not in roles:
+    if "os2mo-service_api" not in token.roles:
         raise AuthorizationError("The Service API is gone")
 
     logger.debug("Service API access granted", actor=token.uuid)

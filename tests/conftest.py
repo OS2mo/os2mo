@@ -57,8 +57,6 @@ from mora.graphapi.gmodels.mo import Validity as GValidity
 from mora.graphapi.permissions import ALL_PERMISSIONS
 from mora.graphapi.schema import Policy
 from mora.graphapi.version import LATEST_VERSION
-from mora.mapping import ADMIN
-from mora.mapping import OWNER
 from mora.service.org import ConfiguredOrganisation
 from mora.testing import EMPTY_DB_TEMPLATE
 from mora.testing import copy_database
@@ -162,7 +160,7 @@ SP_RESPONSE = (
 )
 
 
-READ_PERMISSIONS = {"reader"}
+READ_PERMISSIONS = {"os2mo-reader"}
 
 
 async def fake_auth() -> Token:
@@ -170,20 +168,20 @@ async def fake_auth() -> Token:
         azp="vue",
         email="bruce@kung.fu",
         preferred_username="bruce",
-        realm_access={"roles": {"service_api"} | READ_PERMISSIONS},
+        roles={"os2mo-service_api"} | READ_PERMISSIONS,
         uuid=str(BRUCE_UUID),
     )
 
 
 async def serviceapiless_auth() -> Token:
     auth = await fake_auth()
-    auth.realm_access.roles = set()
+    auth.roles = set()
     return auth
 
 
 async def admin_auth() -> Token:
     auth = await fake_auth()
-    auth.realm_access.roles = {"service_api"}.union(ALL_PERMISSIONS)
+    auth.roles = {"os2mo-service_api"}.union(ALL_PERMISSIONS)
     return auth
 
 
@@ -205,7 +203,7 @@ def token_getter_of(*roles: str) -> Callable[[], Awaitable[Token]]:
 
     async def get_fake_token() -> Token:
         auth = await fake_auth()
-        auth.realm_access.roles = set(roles)
+        auth.roles = set(roles)
         return auth
 
     return get_fake_token
@@ -263,12 +261,12 @@ def set_auth(
             "uuid": str(user_uuid) if user_uuid is not None else None,
         }
         roles = set(always_iterable(role))
-        if ADMIN in roles:
+        if "os2mo-admin" in roles:
             roles |= ALL_PERMISSIONS
-        if OWNER in roles:
+        if "os2mo-owner" in roles:
             roles |= READ_PERMISSIONS
         if roles:
-            token_data["realm_access"] = {"roles": roles}
+            token_data["roles"] = roles
         token = Token.parse_obj(token_data)
 
         def _auth():

@@ -199,7 +199,7 @@ async def full_event_resolver(
 
     # Only resolve the owners own events _unless_ they have the
     # "admin" role.
-    if "admin" not in info.context.token.realm_access.roles:
+    if "os2mo-admin" not in info.context.token.roles:
         owner = get_authenticated_user()
         clauses.append(db.Listener.owner == owner)
 

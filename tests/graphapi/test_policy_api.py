@@ -120,7 +120,7 @@ async def test_the_seeded_policy_is_read(read_policies: ReadPolicies) -> None:
         "name": "Reader",
         "description": "Read access to the fields of every collection",
         "active": True,
-        "selectors": [{"kind": "role", "value": "reader"}],
+        "selectors": [{"kind": "role", "value": "os2mo-reader"}],
         "managed": True,
         "read_rules": ANY,
         "write_rules": [],
@@ -157,7 +157,7 @@ def test_the_seeded_policy_grants_the_primary_class_of_a_manager(
             "validity": {"from": "2024-01-01"},
         }
     )
-    set_auth("reader", BRUCE_UUID)
+    set_auth("os2mo-reader", BRUCE_UUID)
 
     # Act
     response = graphapi_post(
@@ -208,7 +208,7 @@ def test_the_seeded_policy_grants_the_explicit_manager_of_an_engagement(
             "validity": {"from": "2020-01-01"},
         }
     )
-    set_auth("reader", BRUCE_UUID)
+    set_auth("os2mo-reader", BRUCE_UUID)
 
     # Act
     response = graphapi_post(
@@ -281,12 +281,12 @@ async def test_a_policy_is_read_with_its_rules(read_policies: ReadPolicies) -> N
         ({"names": ["Auditor"]}, {"Auditor"}),
         ({"names": ["Reader", "Auditor"]}, {"Reader", "Auditor"}),
         ({"selectors": []}, set()),
-        ({"selectors": [{"kind": "role", "value": "reader"}]}, {"Reader"}),
+        ({"selectors": [{"kind": "role", "value": "os2mo-reader"}]}, {"Reader"}),
         ({"selectors": [{"kind": "role", "value": "auditor"}]}, {"Auditor"}),
         (
             {
                 "selectors": [
-                    {"kind": "role", "value": "reader"},
+                    {"kind": "role", "value": "os2mo-reader"},
                     {"kind": "role", "value": "auditor"},
                 ]
             },
@@ -298,7 +298,7 @@ async def test_a_policy_is_read_with_its_rules(read_policies: ReadPolicies) -> N
         (
             {
                 "selectors": [
-                    {"kind": "role", "value": "reader"},
+                    {"kind": "role", "value": "os2mo-reader"},
                     {"kind": "role", "value": "auditor"},
                 ],
                 "active": True,
@@ -341,7 +341,7 @@ async def test_a_reader_may_not_read_the_policies(
     set_auth: SetAuth, graphapi_post: GraphAPIPost
 ) -> None:
     """Reading the policies takes an admin."""
-    set_auth("reader", BRUCE_UUID)
+    set_auth("os2mo-reader", BRUCE_UUID)
 
     assert_denied(graphapi_post("query { policies { objects { name } } }"))
 
@@ -640,10 +640,10 @@ async def test_a_declared_policy_grants_its_rules(
     namespace_declare = """
         mutation { event_namespace_declare(input: {name: "audits"}) { name } }
     """
-    set_auth({"reader", "event_admin"}, BRUCE_UUID)
+    set_auth({"os2mo-reader", "event_admin"}, BRUCE_UUID)
     assert_denied(graphapi_post(namespace_declare))
 
-    set_auth("admin", BRUCE_UUID)
+    set_auth("os2mo-admin", BRUCE_UUID)
     declare_policy(
         str(uuid4()),
         {
@@ -655,7 +655,7 @@ async def test_a_declared_policy_grants_its_rules(
         },
     )
 
-    set_auth({"reader", "event_admin"}, BRUCE_UUID)
+    set_auth({"os2mo-reader", "event_admin"}, BRUCE_UUID)
     assert_granted(graphapi_post(namespace_declare))
 
 
@@ -682,11 +682,11 @@ async def test_a_policy_is_activated_for_an_actor_matching_any_of_its_selectors(
         },
     )
 
-    set_auth({"reader", "event_admin"}, BRUCE_UUID)
+    set_auth({"os2mo-reader", "event_admin"}, BRUCE_UUID)
     assert_granted(graphapi_post(namespace_declare))
-    set_auth({"reader", "event_auditor"}, BRUCE_UUID)
+    set_auth({"os2mo-reader", "event_auditor"}, BRUCE_UUID)
     assert_granted(graphapi_post(namespace_declare))
-    set_auth("reader", BRUCE_UUID)
+    set_auth("os2mo-reader", BRUCE_UUID)
     assert_denied(graphapi_post(namespace_declare))
 
 
@@ -716,7 +716,7 @@ async def test_a_reader_may_not_declare_a_policy(
     set_auth: SetAuth, try_declare_policy: TryDeclarePolicy
 ) -> None:
     """Declaring a policy takes an admin."""
-    set_auth("reader", BRUCE_UUID)
+    set_auth("os2mo-reader", BRUCE_UUID)
 
     assert_denied(try_declare_policy(str(uuid4()), UNIT_AUDITOR))
 
@@ -830,13 +830,13 @@ async def test_a_deleted_policy_grants_nothing(
             ],
         },
     )
-    set_auth({"reader", "event_admin"}, BRUCE_UUID)
+    set_auth({"os2mo-reader", "event_admin"}, BRUCE_UUID)
     assert_granted(graphapi_post(namespace_declare))
 
-    set_auth("admin", BRUCE_UUID)
+    set_auth("os2mo-admin", BRUCE_UUID)
     assert try_declare_policy(uuid, None).errors is None
 
-    set_auth({"reader", "event_admin"}, BRUCE_UUID)
+    set_auth({"os2mo-reader", "event_admin"}, BRUCE_UUID)
     assert_denied(graphapi_post(namespace_declare))
 
 

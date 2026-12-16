@@ -161,5 +161,5 @@ def myself_resolver(info: MOInfo) -> Myself:
         actor=actor_uuid_to_actor(token.uuid),
         email=token.email,
         username=token.preferred_username,
-        roles=sorted(token.realm_access.roles),
+        roles=sorted(token.roles),
     )

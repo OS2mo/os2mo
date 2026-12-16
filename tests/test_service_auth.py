@@ -14,7 +14,6 @@ from pydantic.error_wrappers import ErrorWrapper
 
 import mora.auth.keycloak.oidc
 from mora.auth.exceptions import AuthenticationError
-from mora.auth.keycloak.models import RealmAccess
 from mora.auth.keycloak.models import Token
 from mora.auth.keycloak.oidc import fetch_token
 from mora.auth.keycloak.oidc import token_getter
@@ -261,7 +260,7 @@ def test_uuid_parse_fails_on_garbage():
     with pytest.raises(ValidationError) as err:
         Token(
             azp="mo-frontend",
-            realm_access=RealmAccess(roles={"owner"}),
+            roles={"os2mo-owner"},
             uuid="garbageasdasd",
         )
     errors = err.value.errors()[0]

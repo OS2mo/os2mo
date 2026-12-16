@@ -12,15 +12,11 @@ from pydantic import Extra
 from pydantic import validator
 
 
-class RealmAccess(BaseModel):
-    roles: set[str] = set()
-
-
 class Token(BaseModel):
     azp: str
     email: EmailStr | None
     preferred_username: str | None
-    realm_access: RealmAccess = RealmAccess(roles=set())
+    roles: set[str] = set()
     uuid: UUID | None
 
     @validator("uuid", pre=True)

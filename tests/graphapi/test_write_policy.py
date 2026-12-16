@@ -14,7 +14,6 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy import text
 
-from mora.auth.keycloak.models import RealmAccess
 from mora.auth.keycloak.models import Token
 from mora.config import Settings
 from mora.db import AsyncSession
@@ -42,7 +41,7 @@ NOT_FOUND_UUID = UUID("c6720bc8-6e37-4a59-8876-950b2117df22")
 
 @pytest.fixture
 def owner_token() -> Token:
-    return Token(azp="mo", uuid=BRUCE_UUID, realm_access=RealmAccess(roles={"owner"}))
+    return Token(azp="mo", uuid=BRUCE_UUID, roles={"os2mo-owner"})
 
 
 @pytest.mark.integration_test
@@ -511,7 +510,7 @@ async def test_a_mutator_is_granted_where_its_rule_finds_what_it_names(
         }
         """,
     )
-    set_auth({"reader", "unit_owner"}, BRUCE_UUID)
+    set_auth({"os2mo-reader", "unit_owner"}, BRUCE_UUID)
 
     assert_granted(graphapi_post(mutation, {"input": input}))
     assert_denied(graphapi_post(mutation, {"input": {**input, "org_unit": theirs}}))
@@ -562,7 +561,7 @@ async def test_a_mutator_no_rule_names_is_denied(
         }
         """,
     )
-    set_auth({"reader", "unit_owner"}, BRUCE_UUID)
+    set_auth({"os2mo-reader", "unit_owner"}, BRUCE_UUID)
 
     assert_denied(graphapi_post(mutation, {"input": input}))
 
@@ -607,7 +606,7 @@ async def test_a_condition_deciding_by_itself_decides_the_mutator(
         mutator="address_create",
         condition="args.input.org_unit != null",
     )
-    set_auth({"reader", "unit_owner"}, BRUCE_UUID)
+    set_auth({"os2mo-reader", "unit_owner"}, BRUCE_UUID)
 
     assert_granted(graphapi_post(mutation, {"input": input}))
     assert_denied(

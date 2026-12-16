@@ -187,7 +187,7 @@ def admin_policy(
     kwargs: dict[str, Any],
 ) -> bool:
     """Allow access to everything for admins."""
-    return "admin" in info.context.token.realm_access.roles
+    return "os2mo-admin" in info.context.token.roles
 
 
 def introspection_policy(
@@ -215,7 +215,7 @@ def reader_policy(
 ) -> bool:
     """Allow access if the field requires the `reader` role and the token has it."""
     token = info.context.token
-    if "reader" not in token.realm_access.roles:
+    if "os2mo-reader" not in token.roles:
         return False
     return (info.parent_type.name, info.field_name) in RBAC_MAP
 

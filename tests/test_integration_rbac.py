@@ -12,8 +12,6 @@ from starlette.status import HTTP_403_FORBIDDEN
 
 from mora.auth.keycloak.models import Token
 from mora.auth.keycloak.oidc import fetch_token
-from mora.mapping import ADMIN
-from mora.mapping import OWNER
 
 # Users
 ANDERS_AND = "53181ed2-f1de-4c4a-a8fd-ab358c2c454a"
@@ -54,7 +52,7 @@ def mock_auth(
     }
 
     if role is not None:
-        token["realm_access"] = {"roles": [role, "service_api"]}
+        token["roles"] = [role, "os2mo-service_api"]
 
     def fake_auth():
         return Token.parse_obj(token)
@@ -128,8 +126,8 @@ def create_org_unit_payload() -> dict[str, Any]:
     "role, userid, status_code",
     [
         (None, None, HTTP_403_FORBIDDEN),
-        (OWNER, ANDERS_AND, HTTP_403_FORBIDDEN),
-        (ADMIN, ANDERS_AND, HTTP_201_CREATED),
+        ("os2mo-owner", ANDERS_AND, HTTP_403_FORBIDDEN),
+        ("os2mo-admin", ANDERS_AND, HTTP_201_CREATED),
     ],
 )
 def test_create_org_unit(
@@ -163,8 +161,8 @@ def test_create_org_unit(
     "role, userid, status_code",
     [
         (None, None, HTTP_403_FORBIDDEN),
-        (OWNER, ANDERS_AND, HTTP_403_FORBIDDEN),
-        (ADMIN, ANDERS_AND, HTTP_201_CREATED),
+        ("os2mo-owner", ANDERS_AND, HTTP_403_FORBIDDEN),
+        ("os2mo-admin", ANDERS_AND, HTTP_201_CREATED),
     ],
 )
 def test_create_top_level_unit(
@@ -200,9 +198,9 @@ def test_create_top_level_unit(
     "role, userid, status_code",
     [
         (None, None, HTTP_403_FORBIDDEN),
-        (OWNER, FEDTMULE, HTTP_403_FORBIDDEN),
-        (OWNER, ANDERS_AND, HTTP_403_FORBIDDEN),
-        (ADMIN, FEDTMULE, HTTP_200_OK),
+        ("os2mo-owner", FEDTMULE, HTTP_403_FORBIDDEN),
+        ("os2mo-owner", ANDERS_AND, HTTP_403_FORBIDDEN),
+        ("os2mo-admin", FEDTMULE, HTTP_200_OK),
     ],
 )
 def test_rename_org_unit(
@@ -247,7 +245,9 @@ def org_unit_no_details_uuid(
     create_org_unit_payload: dict[str, Any],
     org_unit_uuid_1: str,
 ) -> str:
-    fastapi_test_app.dependency_overrides[fetch_token] = mock_auth(ADMIN, FEDTMULE)
+    fastapi_test_app.dependency_overrides[fetch_token] = mock_auth(
+        "os2mo-admin", FEDTMULE
+    )
 
     create_org_unit_payload["details"] = []
     create_org_unit_payload["parent"]["uuid"] = org_unit_uuid_1
@@ -265,9 +265,9 @@ def org_unit_no_details_uuid(
     "role, userid, status_code",
     [
         (None, None, HTTP_403_FORBIDDEN),
-        (OWNER, FEDTMULE, HTTP_403_FORBIDDEN),
-        (OWNER, ANDERS_AND, HTTP_403_FORBIDDEN),
-        (ADMIN, FEDTMULE, HTTP_201_CREATED),
+        ("os2mo-owner", FEDTMULE, HTTP_403_FORBIDDEN),
+        ("os2mo-owner", ANDERS_AND, HTTP_403_FORBIDDEN),
+        ("os2mo-admin", FEDTMULE, HTTP_201_CREATED),
     ],
 )
 def test_create_detail(
@@ -335,9 +335,9 @@ def address_create_payload() -> dict[str, Any]:
     "role, userid, status_code",
     [
         (None, None, HTTP_403_FORBIDDEN),
-        (OWNER, FEDTMULE, HTTP_403_FORBIDDEN),
-        (OWNER, ANDERS_AND, HTTP_403_FORBIDDEN),
-        (ADMIN, FEDTMULE, HTTP_200_OK),
+        ("os2mo-owner", FEDTMULE, HTTP_403_FORBIDDEN),
+        ("os2mo-owner", ANDERS_AND, HTTP_403_FORBIDDEN),
+        ("os2mo-admin", FEDTMULE, HTTP_200_OK),
     ],
 )
 def test_edit_detail(
@@ -414,7 +414,9 @@ def org_unit_uuid_1(
     service_client: TestClient,
     create_org_unit_payload: dict[str, Any],
 ) -> str:
-    fastapi_test_app.dependency_overrides[fetch_token] = mock_auth(ADMIN, FEDTMULE)
+    fastapi_test_app.dependency_overrides[fetch_token] = mock_auth(
+        "os2mo-admin", FEDTMULE
+    )
 
     payload = create_org_unit_payload
 

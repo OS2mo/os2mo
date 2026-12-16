@@ -21,7 +21,6 @@ from structlog import get_logger
 
 from mora.auth.exceptions import AuthenticationError
 from mora.auth.exceptions import get_auth_exception_handler
-from mora.auth.keycloak.models import RealmAccess
 from mora.auth.keycloak.models import Token
 from mora.auth.keycloak.oidc import get_auth_dependency
 from tests.conftest import BRUCE_UUID
@@ -448,17 +447,6 @@ def test_should_ignore_extra_fields():
         token.extra
 
 
-def test_should_set_realm_access_to_default_value():
-    token = Token(azp="some-client")
-    assert token.realm_access.roles == set()
-
-
-def test_should_set_roles_correctly():
-    roles = {"admin", "owner"}
-    token = Token(azp="some-client", realm_access=RealmAccess(roles=roles))
-    assert token.realm_access.roles == roles
-
-
 def test_invalid_email_address_not_allowed():
     with pytest.raises(ValidationError) as exc_info:
         Token(azp="mo", uuid=uuid4(), email="Invalid email")
@@ -470,17 +458,17 @@ def test_invalid_email_address_not_allowed():
 
 def test_token_with_all_fields_set():
     uuid = uuid4()
-    roles = {"admin", "owner"}
+    roles = {"os2mo-admin", "os2mo-owner"}
     token = Token(
         azp="mo",
         email="bruce@kung.fu",
         preferred_username="bruce",
-        realm_access=RealmAccess(roles=roles),
+        roles=roles,
         uuid=uuid,
     )
 
     assert token.azp == "mo"
     assert token.email == "bruce@kung.fu"
     assert token.preferred_username == "bruce"
-    assert token.realm_access.roles == roles
+    assert token.roles == roles
     assert token.uuid == uuid

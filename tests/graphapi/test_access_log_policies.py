@@ -22,7 +22,7 @@ async def test_a_reader_reads_the_fields_of_an_access_log_entry(
 ) -> None:
     """A reader reads every field of an access log entry."""
     reader = uuid4()
-    set_auth({"reader"}, reader)
+    set_auth({"os2mo-reader"}, reader)
     query = """
         query {
           access_log {

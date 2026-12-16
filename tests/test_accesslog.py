@@ -31,7 +31,6 @@ from mora.config import Settings
 from mora.db import AccessLogOperation
 from mora.db import AccessLogRead
 from mora.db import AsyncSession
-from mora.mapping import ADMIN
 from mora.util import DEFAULT_TIMEZONE
 from tests.conftest import BRUCE_UUID
 from tests.conftest import GraphAPIPost
@@ -730,7 +729,7 @@ async def test_accesslog_actor_object(
         assert obj["actor_object"] == {"display_name": "bruce", "uuid": bruce_uuid}
 
     # This should update MOs database next time it parses a token.
-    set_auth(ADMIN, bruce_uuid, preferred_username="new name")
+    set_auth("os2mo-admin", bruce_uuid, preferred_username="new name")
 
     response = graphapi_post(read_query, {"uuid": person_uuid})
     assert response.errors is None

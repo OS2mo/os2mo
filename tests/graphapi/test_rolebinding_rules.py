@@ -19,7 +19,6 @@ from mora.db import PolicySelectorKind
 from mora.db import add_rolebinding_rule_revision
 from mora.db import current_rolebinding_rule_revision
 from mora.graphapi.version import LATEST_VERSION
-from mora.mapping import ADMIN
 
 from ..conftest import BRUCE_UUID
 from ..conftest import AnotherTransaction
@@ -121,7 +120,7 @@ def test_create_update_and_delete_rule(
 
     # Bob changes the expression and deactivates the rule. The name and the
     # role carry over from the previous revision.
-    set_auth(ADMIN, bob)
+    set_auth("os2mo-admin", bob)
     response = graphapi_post(
         UPDATE_RULE,
         {"input": {"uuid": str(rule), "expression": "true", "active": False}},
@@ -339,7 +338,7 @@ def test_noop_update_writes_no_revision(
     bob: UUID,
     change: dict[str, Any],
 ) -> None:
-    set_auth(ADMIN, bob)
+    set_auth("os2mo-admin", bob)
     response = graphapi_post(UPDATE_RULE, {"input": {"uuid": rule, **change}})
     assert response.errors is None
 
@@ -389,7 +388,7 @@ def test_a_reader_reads_the_fields_of_a_rule(
     set_auth: SetAuth, graphapi_post: GraphAPIPost, rule: UUID
 ) -> None:
     """The seeded Reader policy grants a reader the fields of rules."""
-    set_auth({"reader"}, uuid4())
+    set_auth({"os2mo-reader"}, uuid4())
 
     response = graphapi_post(
         """

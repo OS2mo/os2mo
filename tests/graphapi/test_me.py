@@ -168,7 +168,7 @@ async def test_token_information(graphapi_post: GraphAPIPost) -> None:
                 "uuid": str(token.uuid),
                 "display_name": token.preferred_username,
             },
-            "roles": sorted(token.realm_access.roles),
+            "roles": sorted(token.roles),
             "username": token.preferred_username,
             "email": token.email,
         }
