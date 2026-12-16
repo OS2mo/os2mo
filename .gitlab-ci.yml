@@ -202,7 +202,6 @@ Build OS2mo Keycloak:
   stage: test
   variables:
     HYPOTHESIS_PROFILE: "ci"
-    PYTEST_EXTRA_FLAGS: "--durations=100"
   rules:
     - <<: *if-merge-request
       changes: *backend-patterns
@@ -213,6 +212,7 @@ Unit-test:
     - .pytest
   variables:
     PYTEST_ADDOPTS: "-m 'not integration_test' --randomly-seed=$CI_PIPELINE_IID"
+    PYTEST_EXTRA_FLAGS: "--durations=100"
 
 Integration-test:
   extends:
@@ -222,6 +222,7 @@ Integration-test:
   parallel: 8
   variables:
     PYTEST_ADDOPTS: "-m 'integration_test' -p no:randomly --cov=oio_rest"  # TODO: enable randomness
+    PYTEST_EXTRA_FLAGS: "--durations=100"
   services:
     - !reference [.services:mo-backing, services]
   before_script:
