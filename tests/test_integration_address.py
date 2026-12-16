@@ -1245,7 +1245,7 @@ async def test_missing_address(another_transaction, service_client: TestClient) 
 
 @pytest.mark.integration_test
 @pytest.mark.freeze_time("2017-01-01", tz_offset=1, tick=True)
-@pytest.mark.usefixtures("fixture_db")
+@pytest.mark.usefixtures("fixture_db", "without_dar_retries")
 async def test_missing_error(another_transaction, service_client: TestClient) -> None:
     unitid = "2874e1dc-85e6-4269-823a-e1125484dfd3"
     addrid = "bd7e5317-4a9e-437b-8923-11156406b117"
