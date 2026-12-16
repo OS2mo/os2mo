@@ -39,6 +39,7 @@ async def test_authorized_version_endpoint(graphapi_post: GraphAPIPost) -> None:
             version {
                 mo_hash
                 mo_version
+                lora_version
             }
         }
     """
@@ -48,5 +49,6 @@ async def test_authorized_version_endpoint(graphapi_post: GraphAPIPost) -> None:
         "version": {
             "mo_hash": ANY,
             "mo_version": "HEAD",
+            "lora_version": "HEAD",
         }
     }

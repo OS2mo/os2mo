@@ -75,7 +75,7 @@ async def test_mocking_and_cache_clearing(mock_organisation):
 @pytest.mark.usefixtures("empty_db")
 def test_query_organisation(graphapi_post: GraphAPIPost, root_org: UUID):
     """Test that we are able to query our organisation."""
-    query = "query { org { uuid, name, user_key }}"
+    query = "query { org { uuid, name, user_key, type }}"
     result: GQLResponse = graphapi_post(query)
 
     assert result.errors is None
@@ -84,6 +84,7 @@ def test_query_organisation(graphapi_post: GraphAPIPost, root_org: UUID):
         "uuid": str(root_org),
         "name": "root",
         "user_key": "root",
+        "type": "organisation",
     }
 
 
