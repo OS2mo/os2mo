@@ -237,7 +237,7 @@ services:
             "password": "anders",
             "firstname": "Anders",
             "lastname": "And",
-            "roles": ["os2mo-owner", "os2mo-reader"]
+            "roles": ["anders"]
           }
         ]
     restart: on-failure
