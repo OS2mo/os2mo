@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MPL-2.0
 
 # Fields which are public: every user may access them.
+# `Validity`, `OpenValidity` and the resolved address types are public as they
+# can only be reached through fields guarded by the read rules.
 PUBLIC_FIELDS: frozenset[tuple[str, str]] = frozenset(
     {
         ("AccessLogPaged", "objects"),
@@ -47,6 +49,7 @@ PUBLIC_FIELDS: frozenset[tuple[str, str]] = frozenset(
         ("DARAddress", "value"),
         ("DARAddress", "zip_code"),
         ("DARAddress", "zip_code_name"),
+        ("DefaultAddress", "value"),
         ("EmployeeResponse", "current"),
         ("EmployeeResponse", "objects"),
         ("EmployeeResponse", "registrations"),
@@ -115,12 +118,17 @@ PUBLIC_FIELDS: frozenset[tuple[str, str]] = frozenset(
         ("ManagerResponse", "validities"),
         ("ManagerResponsePaged", "objects"),
         ("ManagerResponsePaged", "page_info"),
+        ("MultifieldAddress", "name"),
+        ("MultifieldAddress", "value"),
+        ("MultifieldAddress", "value2"),
         ("Myself", "actor"),
         ("Myself", "email"),
         ("Myself", "roles"),
         ("Myself", "username"),
         ("NamespacePaged", "objects"),
         ("NamespacePaged", "page_info"),
+        ("OpenValidity", "from"),
+        ("OpenValidity", "to"),
         ("OrganisationUnitResponse", "current"),
         ("OrganisationUnitResponse", "objects"),
         ("OrganisationUnitResponse", "registrations"),
@@ -183,6 +191,8 @@ PUBLIC_FIELDS: frozenset[tuple[str, str]] = frozenset(
         ("RoleBindingResponse", "validities"),
         ("RoleBindingResponsePaged", "objects"),
         ("RoleBindingResponsePaged", "page_info"),
+        ("Validity", "from"),
+        ("Validity", "to"),
         ("Version", "lora_version"),
         ("Version", "mo_hash"),
         ("Version", "mo_version"),
@@ -260,7 +270,6 @@ RBAC_MAP: frozenset[tuple[str, str]] = frozenset(
         #   doesn't work for things that don't exist in the database
         ("CPRPerson", "cpr_number"),
         ("CPRPerson", "name"),
-        ("DefaultAddress", "value"),
         ("EmployeeResponseRegistration", "actor"),
         ("EmployeeResponseRegistration", "actor_object"),
         ("EmployeeResponseRegistration", "current"),
@@ -411,11 +420,6 @@ RBAC_MAP: frozenset[tuple[str, str]] = frozenset(
         ("ManagerResponseRegistration", "start"),
         ("ManagerResponseRegistration", "uuid"),
         ("ManagerResponseRegistration", "validities"),
-        ("MultifieldAddress", "name"),
-        ("MultifieldAddress", "value"),
-        ("MultifieldAddress", "value2"),
-        ("OpenValidity", "from"),
-        ("OpenValidity", "to"),
         ("OrganisationUnitRegistration", "actor"),
         ("OrganisationUnitRegistration", "actor_object"),
         ("OrganisationUnitRegistration", "current"),
@@ -514,7 +518,5 @@ RBAC_MAP: frozenset[tuple[str, str]] = frozenset(
         ("RoleBindingResponseRegistration", "start"),
         ("RoleBindingResponseRegistration", "uuid"),
         ("RoleBindingResponseRegistration", "validities"),
-        ("Validity", "from"),
-        ("Validity", "to"),
     }
 )

@@ -15,10 +15,12 @@ from hypothesis import settings
 from hypothesis import strategies as st
 from hypothesis_graphql import nodes
 from hypothesis_graphql import strategies as gql_st
+from more_itertools import one
 
 from mora.graphapi.events import EventToken
 from mora.graphapi.schema import get_schema
 from mora.graphapi.version import LATEST_VERSION
+from tests.conftest import DENIED
 from tests.conftest import GraphAPIPost
 from tests.conftest import SetAuth
 
@@ -138,6 +140,23 @@ async def test_graphql_rbac(
     if response.errors:
         error_messages = {error["message"] for error in response.errors}
     assert errors == error_messages
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db", "org_unit_with_address")
+async def test_public_validity_is_guarded_by_its_parent_field(
+    set_auth: SetAuth,
+    graphapi_post: GraphAPIPost,
+) -> None:
+    """`Validity` is public, but still denied when its parent field is."""
+    set_auth(None, None)
+
+    response = graphapi_post(
+        "query { addresses { objects { current { validity { from to } } } } }"
+    )
+    error = one(response.errors)
+    assert error["message"] == DENIED
+    assert error["path"] == ["addresses", "objects", 0, "current", "validity"]
 
 
 @pytest.mark.integration_test
