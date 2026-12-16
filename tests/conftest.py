@@ -28,6 +28,7 @@ import requests
 from fastapi import FastAPI
 from fastapi.encoders import jsonable_encoder
 from fastapi.testclient import TestClient
+from fastramqpi.os2mo_dar_client.dar_client import AsyncDARClient
 from hypothesis import Verbosity
 from hypothesis import settings as h_settings
 from hypothesis import strategies as st
@@ -40,6 +41,8 @@ from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncConnection
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette_context import request_cycle_context
+from tenacity import stop_after_attempt
+from tenacity import wait_none
 
 from mora import common
 from mora import db
@@ -890,6 +893,14 @@ def ituser_uuids(graphapi_post: GraphAPIPost) -> list[UUID]:
         map(UUID, map(itemgetter("uuid"), response.data["itusers"]["objects"]))
     )
     return uuids
+
+
+@pytest.fixture
+def without_dar_retries(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Avoid production retry delays when testing persistent DAR failures."""
+    retry_policy = AsyncDARClient._fetch_non_chunked.retry
+    monkeypatch.setattr(retry_policy, "stop", stop_after_attempt(1))
+    monkeypatch.setattr(retry_policy, "wait", wait_none())
 
 
 @pytest.fixture
