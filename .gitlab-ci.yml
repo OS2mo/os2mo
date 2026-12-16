@@ -70,6 +70,7 @@ include:
   - local: ra-data-models/.gitlab-ci.yml
   - local: gitlab-ci-templates/integration-test-meta.v1.yml
   - project: labs/salt-automation
+    ref: 58898-no-context-pytest
     file:
       - gitlab-ci-templates/common/no-interrupt-meta.v1.yml
       - gitlab-ci-templates/common/conventional-commits.v1.yml
@@ -80,6 +81,7 @@ include:
       - gitlab-ci-templates/common/config-updater-salt.v1.yml
       - gitlab-ci-templates/common/config-updater-flux.v1.yml
   - project: labs/salt-automation
+    ref: 58898-no-context-pytest
     file: gitlab-ci-templates/common/pre-commit.v1.yml
     rules:
       - <<: *if-merge-request
