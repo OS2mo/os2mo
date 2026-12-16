@@ -2281,22 +2281,6 @@ files = [
 pytest = ">=5,<9"
 
 [[package]]
-name = "pytest-subtests"
-version = "0.11.0"
-description = "unittest subTest() support and subtests fixture"
-optional = false
-python-versions = ">=3.7"
-groups = ["dev"]
-files = [
-    {file = "pytest-subtests-0.11.0.tar.gz", hash = "sha256:51865c88457545f51fb72011942f0a3c6901ee9e24cbfb6d1b9dc1348bafbe37"},
-    {file = "pytest_subtests-0.11.0-py3-none-any.whl", hash = "sha256:453389984952eec85ab0ce0c4f026337153df79587048271c7fd0f49119c07e4"},
-]
-
-[package.dependencies]
-attrs = ">=19.2.0"
-pytest = ">=7.0"
-
-[[package]]
 name = "pytest-timeouts"
 version = "1.2.1"
 description = "Linux-only Pytest plugin to control durations of various test case execution phases"
@@ -2896,21 +2880,6 @@ tests = ["freezegun (>=0.2.8)", "pretend", "pytest (>=6.0)", "pytest-asyncio (>=
 typing = ["mypy (>=1.4)", "rich", "twisted"]
 
 [[package]]
-name = "tap-py"
-version = "3.2.1"
-description = "Test Anything Protocol (TAP) tools"
-optional = false
-python-versions = ">=3.9"
-groups = ["dev"]
-files = [
-    {file = "tap_py-3.2.1-py3-none-any.whl", hash = "sha256:ae2a8a7999529ec568d03462e75968289cee5927dfd52fcc3a6381c8892d10ef"},
-    {file = "tap_py-3.2.1.tar.gz", hash = "sha256:d03c9e6af0a56fad994f1c69f14041e676811d73eeeef20bf4077c43d621d608"},
-]
-
-[package.extras]
-yaml = ["more-itertools", "pyyaml (>=5.1)"]
-
-[[package]]
 name = "tenacity"
 version = "8.5.0"
 description = "Retry code until it succeeds"
@@ -3275,4 +3244,4 @@ propcache = ">=0.2.0"
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.11"
-content-hash = "195e5e1d5306a330052e9937298b2402bda1879673c625c78d6e4eb66a40e478"
+content-hash = "4abde8856d180859614314a9d89b7fd22852fe7c548ffa1880f672bb11d6688a"

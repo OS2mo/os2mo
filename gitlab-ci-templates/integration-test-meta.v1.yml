@@ -39,16 +39,6 @@ variables:
     # LoRa postgres database
     - name: postgres:18.0
       alias: mox-db
-      # TODO: remove custom entrypoint when tests no longer depend on pgtap
-      entrypoint:
-        - "sh"
-        - "-c"
-        - |
-          # Install pgtap
-          apt-get update
-          apt-get install -y postgresql-18-pgtap
-          # Run image as normally (from `docker image inspect`)
-          exec docker-entrypoint.sh postgres
       variables:
         POSTGRES_DB: mox
         POSTGRES_USER: mox
