@@ -64,3 +64,34 @@ async def test_authorized_healths_endpoint(graphapi_post: GraphAPIPost) -> None:
             "status": True,
         },
     ]
+
+
+@pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+@pytest.mark.parametrize(
+    "identifiers,expected",
+    [
+        ([], []),
+        (["amqp"], ["amqp"]),
+        (["dar", "dataset"], ["dar", "dataset"]),
+        (["amqp", "unknown"], ["amqp"]),
+    ],
+)
+async def test_healths_identifiers_filter(
+    graphapi_post: GraphAPIPost, identifiers: list[str], expected: list[str]
+) -> None:
+    """Healths can be filtered by identifier."""
+    query = """
+        query ReadHealths($filter: HealthFilter!) {
+            healths(filter: $filter) {
+                objects {
+                    identifier
+                }
+            }
+        }
+    """
+    response = graphapi_post(query, variables={"filter": {"identifiers": identifiers}})
+    assert response.errors is None
+    assert response.data is not None
+    objects = response.data["healths"]["objects"]
+    assert sorted(obj["identifier"] for obj in objects) == expected
