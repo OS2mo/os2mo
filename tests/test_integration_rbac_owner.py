@@ -9,8 +9,6 @@ from uuid import UUID
 import pytest
 from more_itertools import one
 
-from mora.mapping import ADMIN
-from mora.mapping import OWNER
 from tests.conftest import GraphAPIPost
 from tests.conftest import SetAuth
 from tests.conftest import assert_denied
@@ -233,7 +231,7 @@ async def test_create_engagement(
     create_engagement: CreateEngagement,
 ) -> None:
     # Setup
-    set_auth(ADMIN, None)
+    set_auth("os2mo-admin", None)
     owner = create_person()
     person = create_person()
     org_unit = create_org_unit(parent=None, validity={"from": "2010-01-01"})
@@ -244,16 +242,16 @@ async def test_create_engagement(
         create_engagement(person=person, org_unit=org_unit)
 
     # Owner role, but no owner object
-    set_auth(OWNER, owner)
+    set_auth("os2mo-owner", owner)
     with pytest.raises(PermissionError, match="No policy approved the access"):
         create_engagement(person=person, org_unit=org_unit)
 
     # Owner role + owner of org unit
-    set_auth(ADMIN, None)
+    set_auth("os2mo-admin", None)
     create_owner(
         owner=owner, person=None, org_unit=org_unit, validity={"from": "2010-01-01"}
     )
-    set_auth(OWNER, owner)
+    set_auth("os2mo-owner", owner)
     create_engagement(person=person, org_unit=org_unit)
 
 
@@ -269,7 +267,7 @@ async def test_update_engagement(
     clear_owners: ClearOwners,
 ) -> None:
     # Setup
-    set_auth(ADMIN, None)
+    set_auth("os2mo-admin", None)
     owner = create_person()
     person = create_person()
     old_org_unit = create_org_unit(parent=None, validity={"from": "2010-01-01"})
@@ -282,32 +280,32 @@ async def test_update_engagement(
         update_engagement(uuid=engagement, person=person, org_unit=new_org_unit)
 
     # Owner role, but no owner object
-    set_auth(OWNER, owner)
+    set_auth("os2mo-owner", owner)
     with pytest.raises(PermissionError, match="No policy approved the access"):
         update_engagement(uuid=engagement, person=person, org_unit=new_org_unit)
 
     # Owner role + owner of old org unit, but not new org unit
-    set_auth(ADMIN, None)
+    set_auth("os2mo-admin", None)
     clear_owners()
     create_owner(
         owner=owner, person=None, org_unit=old_org_unit, validity={"from": "2010-01-01"}
     )
-    set_auth(OWNER, owner)
+    set_auth("os2mo-owner", owner)
     with pytest.raises(PermissionError, match="No policy approved the access"):
         update_engagement(uuid=engagement, person=person, org_unit=new_org_unit)
 
     # Owner role + owner of new org unit, but not old org unit
-    set_auth(ADMIN, None)
+    set_auth("os2mo-admin", None)
     clear_owners()
     create_owner(
         owner=owner, person=None, org_unit=new_org_unit, validity={"from": "2010-01-01"}
     )
-    set_auth(OWNER, owner)
+    set_auth("os2mo-owner", owner)
     with pytest.raises(PermissionError, match="No policy approved the access"):
         update_engagement(uuid=engagement, person=person, org_unit=new_org_unit)
 
     # Owner role + owner of old *and* new org unit
-    set_auth(ADMIN, None)
+    set_auth("os2mo-admin", None)
     clear_owners()
     create_owner(
         owner=owner, person=None, org_unit=old_org_unit, validity={"from": "2010-01-01"}
@@ -315,7 +313,7 @@ async def test_update_engagement(
     create_owner(
         owner=owner, person=None, org_unit=new_org_unit, validity={"from": "2010-01-01"}
     )
-    set_auth(OWNER, owner)
+    set_auth("os2mo-owner", owner)
     update_engagement(uuid=engagement, person=person, org_unit=new_org_unit)
 
 
@@ -347,7 +345,7 @@ async def test_update_rolebinding(
     update_rolebinding: Callable[[dict[str, Any]], UUID],
 ) -> None:
     """A role-binding names no person, so only its org unit carries ownership."""
-    set_auth(ADMIN, None)
+    set_auth("os2mo-admin", None)
     old_org_unit = create_org_unit(parent=None, validity={"from": "2010-01-01"})
     new_org_unit = create_org_unit(parent=None, validity={"from": "2010-01-01"})
     role = create_class(
@@ -391,7 +389,7 @@ async def test_update_rolebinding(
             validity={"from": "2010-01-01"},
         )
 
-    set_auth(OWNER, alice)
+    set_auth("os2mo-owner", alice)
     expectation = pytest.raises(PermissionError, match="No policy approved the access")
     if allowed:
         expectation = nullcontext()
@@ -427,7 +425,7 @@ async def test_multiple_owners_of_org_unit(
 ) -> None:
     """Each owner of an org unit, and only they, may act on it."""
     # Persons must be created as admin: a bare owner cannot.
-    set_auth(ADMIN, None)
+    set_auth("os2mo-admin", None)
     first_owner = create_person()
     second_owner = create_person()
     non_owner = create_person()
@@ -451,7 +449,7 @@ async def test_multiple_owners_of_org_unit(
         "second_owner": second_owner,
         "non_owner": non_owner,
     }
-    set_auth(OWNER, actors[actor])
+    set_auth("os2mo-owner", actors[actor])
     expectation = nullcontext() if allowed else pytest.raises(PermissionError)
     with expectation:
         create_engagement(person=target, org_unit=org_unit)
@@ -471,7 +469,7 @@ async def test_owner_with_input_list(
 
     Ownership is checked for every entry in the list, not just the first one.
     """
-    set_auth(ADMIN, None)
+    set_auth("os2mo-admin", None)
     owner = create_person()
 
     person1 = create_person()
@@ -490,7 +488,7 @@ async def test_owner_with_input_list(
     create_owner(
         owner=owner, person=None, org_unit=new_org_unit, validity={"from": "2010-01-01"}
     )
-    set_auth(OWNER, owner)
+    set_auth("os2mo-owner", owner)
 
     query = """
       mutation MoveEngagements($input: [EngagementUpdateInput!]!, $date: DateTime!) {
@@ -582,7 +580,7 @@ async def test_refresh_as_owner_denied(
     graphapi_post: GraphAPIPost,
 ) -> None:
     """Calling employee_refresh as owner fails missing permission."""
-    set_auth(OWNER, None)
+    set_auth("os2mo-owner", None)
 
     r = graphapi_post(
         """
@@ -605,7 +603,7 @@ async def test_delete_as_owner_denied(
     graphapi_post: GraphAPIPost,
 ) -> None:
     """Calling employee_delete as owner fails missing permission."""
-    set_auth(OWNER, None)
+    set_auth("os2mo-owner", None)
 
     r = graphapi_post(
         """
@@ -640,14 +638,14 @@ async def test_owner_writes_unit_outside_today(
     validity: dict[str, Any],
 ) -> None:
     """Owning a unit today grants its children, whenever they exist."""
-    set_auth(ADMIN, None)
+    set_auth("os2mo-admin", None)
     owner = create_person()
     parent = create_org_unit(parent=None, validity={"from": "2010-01-01"})
     create_owner(
         owner=owner, person=None, org_unit=parent, validity={"from": "2010-01-01"}
     )
 
-    set_auth(OWNER, owner)
+    set_auth("os2mo-owner", owner)
     child = create_org_unit(parent=parent, validity=validity)
 
     r = graphapi_post(
@@ -700,7 +698,7 @@ async def test_owner_writes_detail_outside_today(
     validity: dict[str, Any],
 ) -> None:
     """Owning a person today grants their details, whenever they exist."""
-    set_auth(ADMIN, None)
+    set_auth("os2mo-admin", None)
     owner = create_person()
     person = create_person()
     create_owner(
@@ -715,7 +713,7 @@ async def test_owner_writes_detail_outside_today(
         }
     )
 
-    set_auth(OWNER, owner)
+    set_auth("os2mo-owner", owner)
     r = graphapi_post(
         """
         mutation ITUserUpdate($input: ITUserUpdateInput!) {
@@ -753,13 +751,13 @@ async def test_owner_not_today_denied(
     ownership: dict[str, Any],
 ) -> None:
     """Ownership only grants writes while it holds today."""
-    set_auth(ADMIN, None)
+    set_auth("os2mo-admin", None)
     owner = create_person()
     parent = create_org_unit(parent=None, validity={"from": "2010-01-01"})
     create_owner(owner=owner, person=None, org_unit=parent, validity=ownership)
     child = create_org_unit(parent=parent, validity={"from": "2100-01-01"})
 
-    set_auth(OWNER, owner)
+    set_auth("os2mo-owner", owner)
     r = graphapi_post(
         """
         mutation OrgUnitUpdate($input: OrganisationUnitUpdateInput!) {

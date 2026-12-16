@@ -17,7 +17,6 @@ from more_itertools import one
 from sqlalchemy import text
 
 from mora.db.events import DEFAULT_PRIORITY
-from mora.mapping import ADMIN
 from tests.conftest import BRUCE_UUID
 from tests.conftest import AnotherTransaction
 from tests.conftest import GQLResponse
@@ -476,7 +475,7 @@ def test_you_cannot_fetch_from_others_listener(
     routing_key = "rk"
     listener = declare_listener(graphapi_post, namespace, "uk", routing_key)
     send_event(graphapi_post, namespace, routing_key, "alice")
-    set_auth(ADMIN, uuid4())
+    set_auth("os2mo-admin", uuid4())
     assert fetch_event(graphapi_post, listener) is None
 
 
@@ -506,7 +505,7 @@ def test_cannot_send_event_in_non_existant_namespace(
 def test_cannot_send_event_in_non_others_namespace(
     set_auth: SetAuth, namespace: str, graphapi_post: GraphAPIPost
 ) -> None:
-    set_auth(ADMIN, uuid4())
+    set_auth("os2mo-admin", uuid4())
     r = send_event(graphapi_post, namespace, "rk", "alice")
     assert r.errors is not None
     assert one(r.errors)["message"] == "You are not the owner of that namespace."
@@ -1152,10 +1151,10 @@ def test_you_cannot_idempotently_create_others_namespace(
     user1 = uuid4()
     user2 = uuid4()
 
-    set_auth(ADMIN, user1)
+    set_auth("os2mo-admin", user1)
     declare_namespace(graphapi_post, ns)
 
-    set_auth(ADMIN, user2)
+    set_auth("os2mo-admin", user2)
     response = declare_namespace(graphapi_post, ns)
 
     assert response.errors is not None
@@ -1189,12 +1188,12 @@ def test_you_cannot_create_listener_in_nonpublic_namespace(
     user1 = uuid4()
     user2 = uuid4()
 
-    set_auth(ADMIN, user1)
+    set_auth("os2mo-admin", user1)
     declare_namespace(graphapi_post, ns)
     r = declare_listener_raw(graphapi_post, ns, "uk1", "haha")
     assert r.errors is None
 
-    set_auth(ADMIN, user2)
+    set_auth("os2mo-admin", user2)
     r = declare_listener_raw(graphapi_post, ns, "uk2", "haha")
     assert r.errors is not None
     assert (
@@ -1286,12 +1285,12 @@ def test_ns_filter(set_auth: SetAuth, graphapi_post: GraphAPIPost) -> None:
     ns3 = {"name": "ns3", "owner": str(uuid4()), "public": True}
 
     for ns in (ns1, ns2, ns3):
-        set_auth(ADMIN, ns["owner"])
+        set_auth("os2mo-admin", ns["owner"])
         response = declare_namespace(graphapi_post, ns["name"], public=ns["public"])
         assert response.errors is None
 
     # Start querying as a random user
-    set_auth(ADMIN, uuid4())
+    set_auth("os2mo-admin", uuid4())
 
     assert get_namespaces(
         graphapi_post, filter={"names": [ns1["name"], ns2["name"]]}
@@ -1645,14 +1644,14 @@ def test_declare_listener_does_not_return_other_owners_listener(
     # listener is selected
     user1, user2 = sorted([uuid4(), uuid4()])
 
-    set_auth(ADMIN, user1)
+    set_auth("os2mo-admin", user1)
     declare_namespace(graphapi_post, namespace, public=True)
     response1 = declare_listener_raw(graphapi_post, namespace, user_key, routing_key)
     assert response1.errors is None
     assert response1.data
     listener1_uuid = UUID(response1.data["event_listener_declare"]["uuid"])
 
-    set_auth(ADMIN, user2)
+    set_auth("os2mo-admin", user2)
     response2 = declare_listener_raw(graphapi_post, namespace, user_key, routing_key)
     assert response2.errors is None
     assert response2.data
@@ -1669,9 +1668,9 @@ def test_declare_listener_does_not_return_other_owners_listener(
     "role,expected_subjects",
     [
         # A non-admin reader only sees events for listeners they own
-        ("reader", {"alice"}),
+        ("os2mo-reader", {"alice"}),
         # An admin sees all events
-        (ADMIN, {"alice", "bob"}),
+        ("os2mo-admin", {"alice", "bob"}),
     ],
 )
 def test_events_filtered_by_owner_unless_admin(
@@ -1684,16 +1683,16 @@ def test_events_filtered_by_owner_unless_admin(
 
     owner, other = uuid4(), uuid4()
 
-    set_auth(ADMIN, owner)
+    set_auth("os2mo-admin", owner)
     declare_namespace(graphapi_post, namespace, public=True)
     declare_listener(graphapi_post, namespace, "uk1", "rk1")
     send_event(graphapi_post, namespace, "rk1", "alice")
 
-    set_auth(ADMIN, other)
+    set_auth("os2mo-admin", other)
     declare_listener(graphapi_post, namespace, "uk2", "rk2")
 
     # Send an event to the other listener as the namespace owner
-    set_auth(ADMIN, owner)
+    set_auth("os2mo-admin", owner)
     send_event(graphapi_post, namespace, "rk2", "bob")
 
     # Querying user owns the "uk1" listener, but not the "uk2" listener

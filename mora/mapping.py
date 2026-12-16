@@ -135,9 +135,6 @@ OWNER_INFERENCE_PRIORITY = "owner_inference_priority"
 EXTERNAL_ID = "external_id"
 BINDING_TYPE = "binding_type"
 
-# Auth
-ADMIN = "admin"
-
 
 class EntityType(enum.Enum):
     EMPLOYEE = E

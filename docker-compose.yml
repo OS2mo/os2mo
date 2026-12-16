@@ -182,7 +182,7 @@ services:
       - keycloak-volume:/srv/:ro,z
 
   keycloak-realm-builder:
-    image: magentaaps/os2mo-keycloak-realm-builder:9 # please also update gitlab-ci-templates
+    image: magentaaps/os2mo-keycloak-realm-builder:13 # please also update gitlab-ci-templates
     environment:
       KEYCLOAK_VERSION: 14.0.0
 
@@ -207,7 +207,7 @@ services:
             "password": "alvida",
             "firstname": "Alvida",
             "lastname": "Nibe",
-            "roles": ["admin"]
+            "roles": ["os2mo-admin"]
           },
           {
             "enabled": true,
@@ -217,7 +217,7 @@ services:
             "password": "bruce",
             "firstname": "Bruce",
             "lastname": "Lee",
-            "roles": ["reader"]
+            "roles": ["os2mo-reader"]
           },
           {
             "enabled": true,
@@ -227,7 +227,7 @@ services:
             "password": "eline",
             "firstname": "Eline",
             "lastname": "Wedsgaard Christensen",
-            "roles": ["owner", "reader"]
+            "roles": ["os2mo-owner", "os2mo-reader"]
           },
           {
             "enabled": true,
@@ -237,7 +237,7 @@ services:
             "password": "anders",
             "firstname": "Anders",
             "lastname": "And",
-            "roles": ["owner", "reader"]
+            "roles": ["os2mo-owner", "os2mo-reader"]
           }
         ]
     restart: on-failure
@@ -245,7 +245,7 @@ services:
       - keycloak-volume:/srv/:z
 
   keycloak-dipex-builder:
-    image: magentaaps/os2mo-keycloak-integration-builder:6
+    image: magentaaps/os2mo-keycloak-integration-builder:13
     environment:
       POSTGRES_CONNECTION_STRING: postgres://keycloak:keycloak@keycloak-db/keycloak?sslmode=disable
       POSTGRES_SCHEMA_NAME: terraform_remote_state_dipex_client
@@ -256,7 +256,7 @@ services:
       TF_VAR_client_name: dipex
       TF_VAR_client_secret: "603f1c82-d012-4d04-9382-dbe659c533fb"
       TF_VAR_client_uuid: "d1fec000-baad-c0de-0000-004449504558"
-      TF_VAR_client_roles: '["admin", "service_api"]'
+      TF_VAR_client_roles: '["os2mo-admin", "os2mo-service_api"]'
     restart: on-failure
 
   keycloak-db:

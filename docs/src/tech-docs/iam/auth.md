@@ -252,10 +252,10 @@ Role-based access control (RBAC) can be enabled in MO, if this is
 required.
 
 The RBAC feature is based on the owner feature of MO and the role
-concept in Keycloak. The systems utilizes two Keycloak roles: the
-\"admin\" role and the \"owner\" role (these must be created in Keycloak
-as described below). Access is granted to the system according to these
-rules:
+concept in the IdP. The system utilizes the `os2mo-admin` and
+`os2mo-owner` roles, which OS2mo reads from the `roles` claim of the
+token exactly as the IdP sends them. Access is granted to the system
+according to these rules:
 
 1.  All users have read permissions to all parts of the system.
 2.  Users with no role assigned do not have write permissions to any
@@ -293,7 +293,7 @@ KEYCLOAK_REALM_USERS: '[
     "lastname": "Wedsgaard Christensen",
     "email": "elinec@kolding.dk",
     "uuid": "1c571f8f-0e3e-4ffa-9ff0-d35505781924",
-    "roles": ["owner"],
+    "roles": ["os2mo-owner"],
     "enabled": true
   }
 ]'
@@ -312,7 +312,7 @@ attributes:
 
 ``` {.json}
 {
-  "realm_access": {"roles": ["owner"]},
+  "roles": ["os2mo-owner"],
   "uuid": "1c571f8f-0e3e-4ffa-9ff0-d35505781924"
 }
 ```

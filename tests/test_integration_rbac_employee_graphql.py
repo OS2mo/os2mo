@@ -3,8 +3,6 @@
 
 import pytest
 
-from mora.mapping import ADMIN
-from mora.mapping import OWNER
 from tests.conftest import GraphAPIPost
 from tests.conftest import SetAuth
 
@@ -22,11 +20,11 @@ parametrize_roles = (
         # 1) Normal user (no roles set)
         (None, None, False),
         # 2) User with the owner role, but not owner of the relevant entity
-        (OWNER, FEDTMULE, False),
+        ("os2mo-owner", FEDTMULE, False),
         # 3) User with the owner role and owner of the relative entity
-        (OWNER, ANDERS_AND, True),
+        ("os2mo-owner", ANDERS_AND, True),
         # 4) User with the admin role
-        (ADMIN, FEDTMULE, True),
+        ("os2mo-admin", FEDTMULE, True),
     ],
 )
 
@@ -37,7 +35,7 @@ async def create_lis_owner(
     graphapi_post: GraphAPIPost,
 ) -> None:
     # Let Anders And be the owner of Lis Jensen
-    set_auth(ADMIN, ANDERS_AND)
+    set_auth("os2mo-admin", ANDERS_AND)
 
     owner = {
         "owner": ANDERS_AND,
@@ -63,7 +61,7 @@ async def create_fedtmule_owner(
     graphapi_post: GraphAPIPost,
 ) -> None:
     # Let Anders And be the owner of Fedtmule
-    set_auth(ADMIN, ANDERS_AND)
+    set_auth("os2mo-admin", ANDERS_AND)
 
     owner = {
         "owner": ANDERS_AND,
@@ -89,7 +87,7 @@ async def create_erik_owner(
     graphapi_post: GraphAPIPost,
 ) -> None:
     # Let Anders And be the owner of Erik Smidt Hansen
-    set_auth(ADMIN, ANDERS_AND)
+    set_auth("os2mo-admin", ANDERS_AND)
 
     owner = {
         "owner": ANDERS_AND,
@@ -118,9 +116,9 @@ async def create_erik_owner(
         # 1) Normal user (no roles set)
         (None, None, False),
         # 2) User with owner role
-        (OWNER, ANDERS_AND, False),
+        ("os2mo-owner", ANDERS_AND, False),
         # 3) User with the admin role
-        (ADMIN, ANDERS_AND, True),
+        ("os2mo-admin", ANDERS_AND, True),
     ],
 )
 def test_create_employee(
@@ -196,7 +194,7 @@ def test_success_when_creating_it_system_detail_as_owner_of_employee(
     graphapi_post: GraphAPIPost,
 ) -> None:
     # Use user "Anders And" (who owns the employee)
-    set_auth(OWNER, ANDERS_AND)
+    set_auth("os2mo-owner", ANDERS_AND)
 
     input = {
         "user_key": "AD",

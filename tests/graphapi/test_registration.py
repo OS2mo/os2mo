@@ -14,7 +14,6 @@ from fastapi.encoders import jsonable_encoder
 from more_itertools import one
 
 from mora.auth.middleware import NO_AUTH_MIDDLEWARE_UUID
-from mora.mapping import ADMIN
 from tests.conftest import GraphAPIPost
 from tests.conftest import SetAuth
 
@@ -296,7 +295,7 @@ async def test_registration_actor_object(
     actor_uuid = registration["actor_object"]["uuid"]
 
     # This should update MOs database next time it parses a token.
-    set_auth(ADMIN, actor_uuid, preferred_username="brucerino")
+    set_auth("os2mo-admin", actor_uuid, preferred_username="brucerino")
 
     response = graphapi_post(read_query, {"uuid": person_uuid})
     assert response.errors is None

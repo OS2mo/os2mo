@@ -27,7 +27,7 @@ async def test_a_reader_reads_the_fields_of_a_file(
     content = b"Year,Model,Make\n1997,Ford,E350\n"
     # Uploaded as the admin, before the caller is switched
     assert upload_file("report.csv", content).errors is None
-    set_auth({"reader"}, uuid4())
+    set_auth({"os2mo-reader"}, uuid4())
 
     response = graphapi_post(
         """

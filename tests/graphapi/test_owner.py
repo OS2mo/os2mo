@@ -55,13 +55,13 @@ async def test_owner_org_unit_object_and_hierarchy(
 
     # A rename (no `parent`) exercises the _unit(i.uuid) rule without a move
     # A stranger owns nothing -> denied for both the unit and the descendant
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(edit(owned, name="Renamed"))
     assert_denied(edit(child, name="Renamed"))
     assert_denied(edit(unowned, name="Renamed"))
 
     # Alice owns the descendant via its ancestor `root`, and `owned` directly
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     assert_granted(edit(child, name="Renamed"))
     assert_granted(edit(owned, name="Renamed"))
     # Alice cannot rename `unowned`, because she does not own it
@@ -116,12 +116,12 @@ async def test_owner_person_linked_detail(
         )
 
     # A stranger owns nobody
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(rename(bobs))
     assert_denied(rename(carols))
 
     # Alice owns Bob, and only Bob
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     assert_granted(rename(bobs))
     assert_denied(rename(carols))
 
@@ -153,13 +153,13 @@ async def test_owner_employee_object_and_create(
         )
 
     # A stranger owns nobody, and a brand-new employee has no owners either
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(employee_update(bob))
     assert_denied(employee_update(carol))
     assert_denied(create())
 
     # Alice owns Bob, and only Bob
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     assert_granted(employee_update(bob))
     assert_denied(employee_update(carol))
     assert_denied(create())
@@ -199,13 +199,13 @@ async def test_owner_create_under_owned_parent(
         )
 
     # A stranger owns no parent to create under
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(create("theirs", parent=owned))
     assert_denied(create("theirs2", parent=unowned))
     assert_denied(create("theirsroot", parent=None))
     assert_denied(create("theirsnoparent"))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Under an owned parent -> granted
     assert_granted(create("sub", parent=owned))
     # Under a parent Alice does not own -> denied
@@ -253,12 +253,12 @@ async def test_owner_move_requires_new_parent_ownership(
         )
 
     # A stranger owns neither the unit nor either parent
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(edit(movable, parent=other))
     assert_denied(edit(movable, parent=new_parent))
 
     # Moving to a parent Alice does not own is denied: she owns the unit only
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     assert_denied(edit(movable, parent=other))
     # Moving to an owned new parent is granted
     assert_granted(edit(movable, parent=new_parent))
@@ -284,10 +284,10 @@ async def test_owner_create_naming_neither_unit_nor_person(
             ),
         )
 
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(create("theirs"))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     assert_denied(create("hers"))
 
 
@@ -325,13 +325,13 @@ async def test_owner_may_repeat_the_parent_it_already_has(
         )
 
     # Repeating the parent is no licence to edit: a stranger owns nothing
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(edit(unit, name="Renamed", parent=top))
     assert_denied(edit(grandchild, name="Renamed", parent=unit))
     assert_denied(edit(unit, name="Renamed", parent=None))
 
     # Alice owns `unit`, and nothing above or below it
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Repeating the parent it already has -> granted, though she owns no ancestor
     assert_granted(edit(unit, name="Renamed", parent=top))
     # Owning the parent is enough on its own: `grandchild` may repeat the parent
@@ -381,12 +381,12 @@ async def test_owner_bulk_requires_all_items_owned(
         )
 
     # A stranger owns nobody in the batch
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(create(bob, owned))
     assert_denied(create(bob, foreign))
     assert_denied(create())
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Every person in the batch is owned -> granted
     assert_granted(create(bob, owned))
     # One person is not owned -> the whole batch is denied
@@ -443,12 +443,12 @@ async def test_owner_unit_linked_detail_and_hierarchy(
             ),
         )
 
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(edit())
     assert_denied(terminate())
 
     # Alice owns the ancestor -> may edit and terminate the manager below it
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     assert_granted(edit())
     assert_granted(terminate())
 
@@ -490,11 +490,11 @@ async def test_owner_moving_a_detail_requires_owning_the_destination(
         )
 
     # A stranger owns neither unit
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(edit(org_unit=foreign))
     assert_denied(edit(org_unit=also_owned))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Alice owns the unit the manager sits on, but not the one it would move to
     assert_denied(edit(org_unit=foreign))
     # Alice owns both the unit it sits on and the one it moves to
@@ -534,11 +534,11 @@ async def test_owner_related_units_is_gated_on_the_origin_unit(
         )
 
     # A stranger owns no origin to work from
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(relate(owned, foreign))
     assert_denied(relate(foreign, owned))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # The origin is the unit Alice owns, whatever it is related to
     assert_granted(relate(owned, foreign))
     # An origin Alice does not own
@@ -594,12 +594,12 @@ async def test_owner_bulk_update_requires_all_items_owned(
         )
 
     # A stranger owns no unit the engagements sit on
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(update(ours))
     assert_denied(update(ours, theirs))
 
     # Every engagement in the batch sits on the unit Alice owns
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     assert_granted(update(ours))
     # One of them does not, so the batch is denied whole
     assert_denied(update(ours, theirs))
@@ -638,10 +638,10 @@ async def test_owner_cannot_delete_a_detail(
             variables=jsonable_encoder({"uuid": ituser}),
         )
 
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(delete())
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     assert_denied(delete())
 
 
@@ -681,11 +681,11 @@ async def test_owner_through_authoritative_it_system(
     )
 
     # The external id names Alice, who owns Bob
-    set_auth(role="owner", user_uuid=external_id)
+    set_auth(role="os2mo-owner", user_uuid=external_id)
     assert_granted(employee_update(bob))
 
     # Her own employee uuid is no external id there, so it names nobody
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     assert_denied(employee_update(bob))
 
 
@@ -729,11 +729,11 @@ async def test_owner_vacant_seat_grants_nobody(
         )
 
     # The vacant seat is nobody's, so a stranger gains nothing from it
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(rename())
 
     # And it does not cost Alice the ownership her own seat grants
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     assert_granted(rename())
 
 
@@ -777,14 +777,14 @@ async def test_owner_terminates_only_what_it_owns(
         )
 
     # A stranger owns no unit and no person, not even the ones Alice owns
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(terminate_unit(unowned_unit))
     assert_denied(terminate_person(carol))
     assert_denied(terminate_unit(child))
     assert_denied(terminate_person(bob))
 
     # Alice owns `child` through `root`, and Bob directly, and nothing else
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     assert_denied(terminate_unit(unowned_unit))
     assert_denied(terminate_person(carol))
     assert_granted(terminate_unit(child))
@@ -803,7 +803,7 @@ async def test_owner_without_a_token_uuid_is_denied(
     """An owner token carrying no uuid names no employee, so it owns nothing."""
     make_owner(alice, person=bob)
 
-    set_auth(role="owner", user_uuid=None)
+    set_auth(role="os2mo-owner", user_uuid=None)
     assert_denied(employee_update(bob))
 
 
@@ -839,7 +839,7 @@ async def test_owner_ignores_aliases(
             ),
         )
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # `not_a_mutator` has no owner rule, so an alias-keyed check would deny
     # everything; these follow `org_unit_update`'s rule instead
     assert_granted(rename(owned))
@@ -854,7 +854,7 @@ async def test_owner_grants_mutations_only(
     graphapi_post: GraphAPIPost,
 ) -> None:
     """Ownership only ever grants mutations, never a query."""
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     assert_denied(
         graphapi_post(
             """
@@ -924,13 +924,13 @@ async def test_owner_bulk_addresses_require_every_unit_or_person_owned(
         )
 
     # A stranger owns no unit and no person in the batch
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(create({"org_unit": child}, {"person": bob}))
     assert_denied(create({"person": bob}))
     assert_denied(create())
 
     # Alice owns `child` through `root`, and Bob, and nothing else
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # A unit owned through its ancestor and an owned person -> granted, and the
     # batch creates an address for each
     response = create({"org_unit": child}, {"person": bob})
@@ -995,12 +995,12 @@ async def test_owner_terminates_an_association_through_its_unit_or_person(
         )
 
     # A stranger owns neither the units nor the people
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(terminate(on_owned_unit))
     assert_denied(terminate(of_owned_person))
     assert_denied(terminate(unowned))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Alice owns neither the unit nor the person of this one
     assert_denied(terminate(unowned))
     # It sits on `child`, which Alice owns through `root`
@@ -1065,12 +1065,12 @@ async def test_owner_itassociation_create_is_gated_on_the_unit(
         )
 
     # A stranger owns no unit to create on
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(create(root, carol, carols))
     assert_denied(create(child, carol, carols))
     assert_denied(create(foreign, bob, bobs))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # On `foreign`, which Alice does not own, whether or not she owns the person
     assert_denied(create(foreign, bob, bobs))
     assert_denied(create(foreign, carol, carols))
@@ -1149,13 +1149,13 @@ async def test_owner_itassociation_update_requires_owning_the_destination(
         )
 
     # A stranger owns no IT-association and no unit to move one to
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(edit(on_owned_unit, user_key="changed"))
     assert_denied(edit(of_owned_person, user_key="changed"))
     assert_denied(edit(on_owned_unit, org_unit=also_owned))
     assert_denied(edit(unowned, org_unit=also_owned))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Alice owns the IT-association, but not the unit it would move to
     assert_denied(edit(on_owned_unit, org_unit=foreign))
     # Alice owns the unit it would move to, but not the IT-association
@@ -1231,12 +1231,12 @@ async def test_owner_terminates_an_itassociation_through_its_unit_or_person(
         )
 
     # A stranger owns neither the units nor the people
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(terminate(on_owned_unit))
     assert_denied(terminate(of_owned_person))
     assert_denied(terminate(unowned))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Alice owns neither the unit nor the person of this one
     assert_denied(terminate(unowned))
     # It sits on `child`, which Alice owns through `root`
@@ -1290,12 +1290,12 @@ async def test_owner_bulk_create_engagements_requires_all_units_owned(
         )
 
     # A stranger owns no unit in the batch
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(create((owned, carol), (child, carol)))
     assert_denied(create((foreign, bob)))
     assert_denied(create())
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Alice owns `owned` directly and `child` through its ancestor `root`
     assert_granted(create((owned, carol), (child, carol)))
     # One unit is not owned -> the whole batch is denied, wherever it comes
@@ -1353,12 +1353,12 @@ async def test_owner_bulk_create_managers_requires_all_units_owned(
         )
 
     # A stranger owns no unit in the batch
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(create((owned, carol), (child, None)))
     assert_denied(create((foreign, bob)))
     assert_denied(create())
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Alice owns `owned` directly and `child` through its ancestor `root`, and
     # a vacant manager seat names no person but still names its unit
     assert_granted(create((owned, carol), (child, None)))
@@ -1411,14 +1411,14 @@ async def test_owner_ituser_create_on_person_or_unit(
         )
 
     # A stranger owns no person and no unit
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(create(person=bob))
     assert_denied(create(person=carol))
     assert_denied(create(org_unit=root))
     assert_denied(create(org_unit=child))
     assert_denied(create(org_unit=foreign))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Alice owns Bob, but not Carol
     assert_granted(create(person=bob))
     assert_denied(create(person=carol))
@@ -1478,14 +1478,14 @@ async def test_owner_terminates_an_ituser_through_its_unit_or_person(
         )
 
     # A stranger owns no person and no unit
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(terminate(bobs))
     assert_denied(terminate(carols))
     assert_denied(terminate(on_root))
     assert_denied(terminate(on_child))
     assert_denied(terminate(on_foreign))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Alice owns neither Carol nor `foreign`
     assert_denied(terminate(carols))
     assert_denied(terminate(on_foreign))
@@ -1535,12 +1535,12 @@ async def test_owner_kle_create_requires_owning_the_unit(
         )
 
     # A stranger owns no unit to annotate
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(create(owned))
     assert_denied(create(child))
     assert_denied(create(foreign))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Alice owns `owned` directly
     assert_granted(create(owned))
     # ... and `child` through its ancestor `root`
@@ -1603,14 +1603,14 @@ async def test_owner_kle_update_requires_owning_both_units(
         )
 
     # A stranger owns neither the units the KLEs sit on nor any to move them to
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(edit(ours))
     assert_denied(edit(nested))
     assert_denied(edit(theirs))
     assert_denied(edit(ours, org_unit=also_owned))
     assert_denied(edit(theirs, org_unit=owned))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Naming no unit, the unit the KLE sits on alone decides
     assert_granted(edit(ours))
     # ... which Alice may own through an ancestor
@@ -1671,12 +1671,12 @@ async def test_owner_kle_terminate_requires_owning_the_unit(
         )
 
     # A stranger owns no unit any of the KLEs sit on
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(terminate(ours))
     assert_denied(terminate(nested))
     assert_denied(terminate(theirs))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Alice does not own the unit `theirs` sits on
     assert_denied(terminate(theirs))
     # She owns the unit `ours` sits on directly
@@ -1752,13 +1752,13 @@ async def test_owner_leave_update_follows_the_person(
         )
 
     # A stranger owns nobody, and no unit either
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(edit(bobs))
     assert_denied(edit(carols))
     assert_denied(edit(bobs, person=dave))
     assert_denied(edit(carols, person=bob))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Naming no person, the leave alone decides: Bob's is owned through Bob
     assert_granted(edit(bobs, user_key="changed"))
     # Carol's engagement sits on `unit`, but her leave links no unit to own
@@ -1823,11 +1823,11 @@ async def test_owner_leave_terminate_follows_the_person(
         )
 
     # A stranger owns nobody, and no unit either
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(terminate(bobs))
     assert_denied(terminate(carols))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Carol's engagement sits on `unit`, but her leave links no unit to own
     assert_denied(terminate(carols))
     # Bob's leave is owned through Bob
@@ -1862,12 +1862,12 @@ async def test_owner_employee_create_naming_a_uuid(
         )
 
     # A stranger owns nobody, and a fresh uuid names nobody to own
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(create(bob))
     assert_denied(create(carol))
     assert_denied(create(fresh))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Alice does not own Carol
     assert_denied(create(carol))
     # Nobody owns a person who does not exist yet
@@ -1908,14 +1908,14 @@ async def test_owner_creates_owners_only_for_what_it_owns(
         )
 
     # A stranger owns no unit and no person
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(create(org_unit=root))
     assert_denied(create(org_unit=child))
     assert_denied(create(person=bob))
     assert_denied(create(org_unit=foreign))
     assert_denied(create(person=carol))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # A vacant seat on `root`, which Alice owns directly -> granted
     assert_granted(create(org_unit=root))
     # Appointing Carol to `child`, which Alice owns through `root` -> granted
@@ -1984,14 +1984,14 @@ async def test_owner_moves_owners_only_between_what_it_owns(
         )
 
     # A stranger owns no seat and nothing to move one to
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(edit(on_child, org_unit=root))
     assert_denied(edit(on_bob, person=bob))
     assert_denied(edit(on_foreign, org_unit=child))
     assert_denied(edit(on_carol, person=bob))
     assert_denied(edit(on_foreign))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Alice owns the seats on `child` and Bob, but not where they would move to
     assert_denied(edit(on_child, org_unit=foreign))
     assert_denied(edit(on_bob, person=carol))
@@ -2050,14 +2050,14 @@ async def test_owner_terminates_owners_only_of_what_it_owns(
         )
 
     # A stranger owns no unit and no person a seat sits on
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(terminate(on_child))
     assert_denied(terminate(on_bob))
     assert_denied(terminate(on_foreign))
     assert_denied(terminate(on_carol))
     assert_denied(terminate(held_by_bob))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Seats on a unit or a person Alice does not own -> denied
     assert_denied(terminate(on_foreign))
     assert_denied(terminate(on_carol))
@@ -2128,13 +2128,13 @@ async def test_owner_rolebinding_create_is_gated_on_its_unit(
         )
 
     # A stranger owns no unit to bind a role on
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(create(org_unit=root))
     assert_denied(create(org_unit=child))
     assert_denied(create(org_unit=foreign))
     assert_denied(create(org_unit=None))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # On the unit Alice owns -> granted
     assert_granted(create(org_unit=root))
     # On a unit below it -> granted, through its ancestor
@@ -2216,13 +2216,13 @@ async def test_owner_rolebinding_terminate_is_gated_on_its_unit_only(
         )
 
     # A stranger owns no unit the role-bindings sit on
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(terminate(on_root))
     assert_denied(terminate(on_child))
     assert_denied(terminate(on_foreign))
     assert_denied(terminate(global_rolebinding))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Owning the IT-user's person grants nothing: only the unit counts
     assert_denied(terminate(on_foreign))
     # A global role-binding sits on no unit, so nobody owns it
@@ -2293,13 +2293,13 @@ async def test_owner_bulk_rolebindings_require_every_unit_owned(
         )
 
     # A stranger owns no unit in the batch
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(create(owned, child))
     assert_denied(create(owned, foreign))
     assert_denied(create(None))
     assert_denied(create())
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Every unit in the batch is owned, `child` through its ancestor -> granted
     assert_granted(create(owned, child))
     # One unit is not owned -> the whole batch is denied, wherever it comes
@@ -2347,10 +2347,10 @@ async def test_owner_related_unit_create(
         )
 
     # A stranger owns neither unit
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(relate(owned, foreign))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Neither unit is owned by Alice
     assert_denied(relate(foreign, also_foreign))
     # Owning either unit is enough, directly or through an ancestor
@@ -2427,11 +2427,11 @@ async def test_owner_related_unit_update_and_terminate(
         )
 
     # A stranger owns no unit of either relation
-    set_auth(role="owner", user_uuid=uuid4())
+    set_auth(role="os2mo-owner", user_uuid=uuid4())
     assert_denied(update(mine))
     assert_denied(terminate(mine))
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     # Alice owns no unit of the relation
     assert_denied(update(not_mine))
     assert_denied(terminate(not_mine))
@@ -2474,7 +2474,7 @@ async def test_owner_related_unit_not_yet_started(
     assert response.errors is None
     uuid = response.data["related_unit_create"]["uuid"]
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     assert_granted(
         graphapi_post(
             """
@@ -2526,7 +2526,7 @@ async def test_owner_related_unit_outside_today(
     child = create_org_unit("child", root, validity=validity)
     foreign = create_org_unit("foreign", validity=validity)
 
-    set_auth(role="owner", user_uuid=alice)
+    set_auth(role="os2mo-owner", user_uuid=alice)
     response = graphapi_post(
         """
         mutation CreateRelatedUnit($input: RelatedUnitCreateInput!) {

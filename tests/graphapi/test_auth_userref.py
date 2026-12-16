@@ -15,7 +15,6 @@ from mora.auth.middleware import UNABLE_TO_PARSE_TOKEN_UUID
 from mora.common import get_connector
 from mora.db import AsyncSession
 from mora.db import FacetRegistrering
-from mora.mapping import ADMIN
 from tests.conftest import GQLResponse
 from tests.conftest import GraphAPIPost
 from tests.conftest import SetAuth
@@ -77,7 +76,7 @@ async def test_create_facet(
 ) -> None:
     """Integrationtest for testing user references in LoRa."""
     # Change our token user to the specified UUID
-    set_auth(ADMIN, token_uuid)
+    set_auth("os2mo-admin", token_uuid)
 
     facet_uuid = create_facet()
 

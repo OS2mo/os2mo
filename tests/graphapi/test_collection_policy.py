@@ -19,7 +19,6 @@ from sqlalchemy import text
 from sqlalchemy import true
 from strawberry.dataloader import DataLoader
 
-from mora.auth.keycloak.models import RealmAccess
 from mora.auth.keycloak.models import Token
 from mora.config import Settings
 from mora.db import Actor
@@ -491,7 +490,7 @@ async def test_a_condition_becomes_the_clause_its_filter_names(
     create_address: Callable[[dict[str, Any]], UUID],
 ) -> None:
     """A condition reaches the objects its filter names, evaluated on the token."""
-    token = await token_getter_of("reader")()
+    token = await token_getter_of("os2mo-reader")()
     caller = create_person(
         {"given_name": "Bruce", "surname": "Lee", "uuid": str(BRUCE_UUID)}
     )
@@ -539,7 +538,7 @@ async def test_a_condition_becomes_the_clause_its_filter_names(
 
 async def test_a_condition_yielding_what_the_filter_rejects_fails() -> None:
     """The map a condition yields is coerced into the collection's filter."""
-    token = Token(azp="mo", uuid=BRUCE_UUID, realm_access=RealmAccess(roles={"reader"}))
+    token = Token(azp="mo", uuid=BRUCE_UUID, roles={"os2mo-reader"})
 
     with pytest.raises(GraphQLError) as raised:
         cel2predicate(

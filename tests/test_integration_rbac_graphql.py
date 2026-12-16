@@ -6,8 +6,6 @@ from uuid import uuid4
 
 import pytest
 
-from mora.mapping import ADMIN
-from mora.mapping import OWNER
 from tests.conftest import GraphAPIPost
 from tests.conftest import SetAuth
 
@@ -67,8 +65,8 @@ def address_create_dar_input() -> dict[str, Any]:
     "role, userid, success",
     [
         (None, None, False),
-        (OWNER, ANDERS_AND, False),
-        (ADMIN, ANDERS_AND, True),
+        ("os2mo-owner", ANDERS_AND, False),
+        ("os2mo-admin", ANDERS_AND, True),
     ],
 )
 def test_create_org_unit(
@@ -132,7 +130,7 @@ def test_success_when_creating_unit_as_owner_of_parent_unit(
     graphapi_post: GraphAPIPost,
     org_unit_create_input: dict[str, Any],
 ) -> None:
-    set_auth(OWNER, ANDERS_AND)
+    set_auth("os2mo-owner", ANDERS_AND)
 
     input = {
         **org_unit_create_input,
@@ -157,8 +155,8 @@ def test_success_when_creating_unit_as_owner_of_parent_unit(
     "role, userid, success",
     [
         (None, None, False),
-        (OWNER, ANDERS_AND, False),
-        (ADMIN, ANDERS_AND, True),
+        ("os2mo-owner", ANDERS_AND, False),
+        ("os2mo-admin", ANDERS_AND, True),
     ],
 )
 def test_create_top_level_unit(
@@ -203,9 +201,9 @@ def test_create_top_level_unit(
     "role, userid, success",
     [
         (None, None, False),
-        (OWNER, FEDTMULE, False),
-        (OWNER, ANDERS_AND, True),
-        (ADMIN, FEDTMULE, True),
+        ("os2mo-owner", FEDTMULE, False),
+        ("os2mo-owner", ANDERS_AND, True),
+        ("os2mo-admin", FEDTMULE, True),
     ],
 )
 def test_rename_org_unit(
@@ -255,7 +253,7 @@ def org_unit_no_details_uuid(
     org_unit_create_input: dict[str, Any],
     org_unit_uuid_1: str,
 ) -> str:
-    set_auth(ADMIN, FEDTMULE)
+    set_auth("os2mo-admin", FEDTMULE)
 
     input = {
         **org_unit_create_input,
@@ -282,9 +280,9 @@ def org_unit_no_details_uuid(
     "role, userid, success",
     [
         (None, None, False),
-        (OWNER, FEDTMULE, False),
-        (OWNER, ANDERS_AND, True),
-        (ADMIN, FEDTMULE, True),
+        ("os2mo-owner", FEDTMULE, False),
+        ("os2mo-owner", ANDERS_AND, True),
+        ("os2mo-admin", FEDTMULE, True),
     ],
 )
 def test_terminate_org_unit(
@@ -331,9 +329,9 @@ def test_terminate_org_unit(
     "role, userid, success",
     [
         (None, None, False),
-        (OWNER, FEDTMULE, False),
-        (OWNER, ANDERS_AND, True),
-        (ADMIN, FEDTMULE, True),
+        ("os2mo-owner", FEDTMULE, False),
+        ("os2mo-owner", ANDERS_AND, True),
+        ("os2mo-admin", FEDTMULE, True),
     ],
 )
 def test_create_detail(
@@ -352,7 +350,7 @@ def test_create_detail(
     3) User with the owner role and owner of the relative entity
     4) User with the admin role
     """
-    set_auth(ADMIN, ANDERS_AND)
+    set_auth("os2mo-admin", ANDERS_AND)
     r1 = graphapi_post(
         """
         mutation OrgUnitCreate($input: OrganisationUnitCreateInput!) {
@@ -392,9 +390,9 @@ def test_create_detail(
     "role, userid, success",
     [
         (None, None, False),
-        (OWNER, FEDTMULE, False),
-        (OWNER, ANDERS_AND, True),
-        (ADMIN, FEDTMULE, True),
+        ("os2mo-owner", FEDTMULE, False),
+        ("os2mo-owner", ANDERS_AND, True),
+        ("os2mo-admin", FEDTMULE, True),
     ],
 )
 def test_edit_detail(
@@ -442,8 +440,8 @@ def test_edit_detail(
 @pytest.mark.parametrize(
     "role, userid, success",
     [
-        (OWNER, ANDERS_AND, True),
-        (OWNER, FEDTMULE, False),
+        ("os2mo-owner", ANDERS_AND, True),
+        ("os2mo-owner", FEDTMULE, False),
     ],
 )
 def test_rename_subunit(
@@ -487,7 +485,7 @@ def org_unit_uuid_1(
     graphapi_post: GraphAPIPost,
     org_unit_create_input: dict[str, Any],
 ) -> str:
-    set_auth(ADMIN, FEDTMULE)
+    set_auth("os2mo-admin", FEDTMULE)
 
     input = {
         **org_unit_create_input,
@@ -533,7 +531,7 @@ def org_unit_uuid_2(
     org_unit_create_input: dict[str, Any],
     org_unit_uuid_1: str,
 ) -> str:
-    set_auth(ADMIN, FEDTMULE)
+    set_auth("os2mo-admin", FEDTMULE)
 
     input = {
         **org_unit_create_input,
@@ -582,7 +580,7 @@ def test_owner_of_unit(
     success: bool,
 ) -> None:
     # Use user "Anders And" (who owns the parent unit)
-    set_auth(OWNER, owner)
+    set_auth("os2mo-owner", owner)
 
     parent_uuid = org_unit_uuid_1 if one_is_parent else org_unit_uuid_2
 
@@ -631,7 +629,7 @@ def test_related(
 ) -> None:
     # We need a second org unit ANDERS_AND owns since we cannot relate an org unit with
     # itself; Make ANDERS_AND owner of FILOSOFISK_INSTITUT.
-    set_auth(ADMIN, FEDTMULE)
+    set_auth("os2mo-admin", FEDTMULE)
     owner = {
         "owner": ANDERS_AND,
         "org_unit": FILOSOFISK_INSTITUT,
@@ -649,7 +647,7 @@ def test_related(
     )
     assert r1.errors is None
 
-    set_auth(OWNER, ANDERS_AND)
+    set_auth("os2mo-owner", ANDERS_AND)
     input = {
         "origin": origin,
         "destination": destinations,
@@ -686,7 +684,7 @@ def test_terminate_x_as_owner_of_unit(
     graphapi_post: GraphAPIPost,
     mutation: str,
 ) -> None:
-    set_auth(OWNER, ANDERS_AND)
+    set_auth("os2mo-owner", ANDERS_AND)
     r = graphapi_post(mutation)
     assert r.errors is None
 
@@ -707,7 +705,7 @@ def test_ownership_through_it_system(
     token_uuid: str,
     success: bool,
 ) -> None:
-    set_auth(OWNER, token_uuid)
+    set_auth("os2mo-owner", token_uuid)
 
     r = graphapi_post(
         """

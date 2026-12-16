@@ -80,7 +80,7 @@ variables:
       # file-based database instead, since in-memory one might not work
       # properly: https://github.com/keycloak/keycloak/issues/13252.
       command: ["start", "-Dkeycloak.saml.deprecated.encryption=true", "--db=dev-file"]
-    - name: magentaaps/os2mo-keycloak-realm-builder:9  # please also update docker-compose
+    - name: magentaaps/os2mo-keycloak-realm-builder:13  # please also update docker-compose
       variables:
         # Since GitLab CI doesn't support multiple services on the same port,
         # we cannot (easily) run a separate postgres for the realm builder's
@@ -104,7 +104,7 @@ variables:
               "password": "alvida",
               "firstname": "Alvida",
               "lastname": "Nibe",
-              "roles": ["admin", "service_api"]
+              "roles": ["os2mo-admin", "os2mo-service_api"]
             },
             {
               "enabled": true,
@@ -114,7 +114,7 @@ variables:
               "password": "bruce",
               "firstname": "Bruce",
               "lastname": "Lee",
-              "roles": ["reader", "service_api"]
+              "roles": ["os2mo-reader", "os2mo-service_api"]
             },
             {
               "enabled": true,
@@ -124,7 +124,7 @@ variables:
               "password": "eline",
               "firstname": "Eline",
               "lastname": "Wedsgaard Christensen",
-              "roles": ["owner", "reader", "service_api"]
+              "roles": ["os2mo-owner", "os2mo-reader", "os2mo-service_api"]
             },
             {
               "enabled": true,
@@ -134,7 +134,7 @@ variables:
               "password": "anders",
               "firstname": "Anders",
               "lastname": "And",
-              "roles": ["owner", "reader", "service_api"]
+              "roles": ["os2mo-owner", "os2mo-reader", "os2mo-service_api"]
             }
           ]
       entrypoint:
@@ -147,7 +147,7 @@ variables:
           while ! sh run.sh; do
             sleep 1
           done
-    - name: magentaaps/os2mo-keycloak-integration-builder:5
+    - name: magentaaps/os2mo-keycloak-integration-builder:13
       variables:
         POSTGRES_CONNECTION_STRING: "postgres://mox:mox@mox-db/mox?sslmode=disable"
         POSTGRES_SCHEMA_NAME: terraform_remote_state_dipex_client
@@ -156,7 +156,7 @@ variables:
         TF_VAR_client_name: dipex
         TF_VAR_client_secret: "603f1c82-d012-4d04-9382-dbe659c533fb"
         TF_VAR_client_uuid: "d1fec000-baad-c0de-0000-004449504558"
-        TF_VAR_client_roles: '["admin", "service_api"]'
+        TF_VAR_client_roles: '["os2mo-admin", "os2mo-service_api"]'
       entrypoint:
         - "sh"
         - "-c"

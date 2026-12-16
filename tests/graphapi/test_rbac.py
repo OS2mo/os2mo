@@ -93,13 +93,13 @@ def org_unit_with_address(
     [
         # Query our org
         ("query { org { uuid } }", set(), {"No policy approved the access"}),
-        ("query { org { uuid } }", {"reader"}, set()),
+        ("query { org { uuid } }", {"os2mo-reader"}, set()),
         # Query all org-units
         ("query { org_units { objects { uuid } } }", set(), set()),
-        ("query { org_units { objects { uuid } } }", {"reader"}, set()),
+        ("query { org_units { objects { uuid } } }", {"os2mo-reader"}, set()),
         # Query all addresses
         ("query { addresses { objects { uuid } } }", set(), set()),
-        ("query { addresses { objects { uuid } } }", {"reader"}, set()),
+        ("query { addresses { objects { uuid } } }", {"os2mo-reader"}, set()),
         # Query all org-units and their addresses
         (
             "query { org_units { objects { objects { addresses { uuid } } } } }",
@@ -108,7 +108,7 @@ def org_unit_with_address(
         ),
         (
             "query { org_units { objects { objects { addresses { uuid } } } } }",
-            {"reader"},
+            {"os2mo-reader"},
             set(),
         ),
     ],

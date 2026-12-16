@@ -405,8 +405,7 @@ def selects_caller(token: Token) -> ColumnElement[bool]:
     return Policy.selectors.any(
         and_(
             PolicySelector.kind == PolicySelectorKind.role,
-            PolicySelector.value
-            == any_(literal(token.realm_access.roles, ARRAY(String))),
+            PolicySelector.value == any_(literal(token.roles, ARRAY(String))),
         )
     )
 
