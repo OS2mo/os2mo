@@ -202,6 +202,7 @@ Build OS2mo Keycloak:
   stage: test
   variables:
     HYPOTHESIS_PROFILE: "ci"
+    PYTEST_EXTRA_FLAGS: "--durations=100"
   rules:
     - <<: *if-merge-request
       changes: *backend-patterns
