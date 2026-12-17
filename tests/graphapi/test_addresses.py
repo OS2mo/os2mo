@@ -665,7 +665,7 @@ HISTORIC_DAR_UUID = "0a3f507e-31b9-32b8-e044-0003ba298018"
 
 
 @pytest.mark.integration_test
-@pytest.mark.usefixtures("empty_db")
+@pytest.mark.usefixtures("empty_db", "without_dar_retries")
 @pytest.mark.parametrize(
     "dar_failure,message",
     [
