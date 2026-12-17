@@ -233,6 +233,63 @@ def test_the_seeded_policy_grants_the_explicit_manager_of_an_engagement(
 
 
 @pytest.mark.integration_test
+@pytest.mark.usefixtures("empty_db")
+def test_the_seeded_policy_grants_the_title_of_an_engagement(
+    set_auth: SetAuth,
+    graphapi_post: GraphAPIPost,
+    create_org_unit: Callable[..., UUID],
+    create_person: Callable[..., UUID],
+    create_class: Callable[[dict[str, Any]], UUID],
+    create_engagement: Callable[[dict[str, Any]], UUID],
+    title_facet: UUID,
+) -> None:
+    """A reader reads the title of an engagement, as the migrations grant it."""
+    # Arrange
+    org_unit = create_org_unit("root")
+    person = create_person()
+    title = create_class(
+        {
+            "facet_uuid": str(title_facet),
+            "user_key": "chief",
+            "name": "Chief",
+            "validity": {"from": "1970-01-01"},
+        }
+    )
+    create_engagement(
+        {
+            "org_unit": org_unit,
+            "person": person,
+            "engagement_type": uuid4(),
+            "job_function": uuid4(),
+            "title": title,
+            "validity": {"from": "2020-01-01"},
+        }
+    )
+    set_auth("os2mo-reader", BRUCE_UUID)
+
+    # Act
+    response = graphapi_post(
+        """
+        query ReadEngagementTitle {
+            engagements {
+                objects {
+                    current {
+                        title { uuid }
+                    }
+                }
+            }
+        }
+        """
+    )
+
+    # Assert
+    assert_granted(response)
+    assert response.data
+    engagement = one(response.data["engagements"]["objects"])
+    assert engagement["current"] == {"title": {"uuid": str(title)}}
+
+
+@pytest.mark.integration_test
 @pytest.mark.usefixtures("auditor")
 async def test_a_policy_is_read_with_its_rules(read_policies: ReadPolicies) -> None:
     """A policy comes back as it is stored, rules and all."""
