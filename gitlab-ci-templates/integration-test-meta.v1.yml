@@ -70,7 +70,7 @@ variables:
       # file-based database instead, since in-memory one might not work
       # properly: https://github.com/keycloak/keycloak/issues/13252.
       command: ["start", "-Dkeycloak.saml.deprecated.encryption=true", "--db=dev-file"]
-    - name: magentaaps/os2mo-keycloak-realm-builder:13  # please also update docker-compose
+    - name: magentaaps/os2mo-keycloak-realm-builder:14  # please also update docker-compose
       variables:
         # Since GitLab CI doesn't support multiple services on the same port,
         # we cannot (easily) run a separate postgres for the realm builder's
@@ -137,7 +137,7 @@ variables:
           while ! sh run.sh; do
             sleep 1
           done
-    - name: magentaaps/os2mo-keycloak-integration-builder:13
+    - name: magentaaps/os2mo-keycloak-integration-builder:14  # please also update docker-compose
       variables:
         POSTGRES_CONNECTION_STRING: "postgres://mox:mox@mox-db/mox?sslmode=disable"
         POSTGRES_SCHEMA_NAME: terraform_remote_state_dipex_client
