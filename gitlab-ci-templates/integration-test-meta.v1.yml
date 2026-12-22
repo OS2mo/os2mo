@@ -13,6 +13,9 @@ variables:
   # The default config file for OS2mo-init is (re-)declared to allow integrations to
   # overwrite with their own classes and IT-systems.
   OS2MO_INIT_CONFIG: "/config/config.yml"
+  # Defaults to `:latest` for downstream repos; os2mo CI overrides it with the
+  # Keycloak image built for the commit.
+  OS2MO_KEYCLOAK_IMAGE: "magentaaps/os2mo-keycloak:latest"
 
 .variables:mo:
   # NOTE: These variables are duplicated to .integration-test:mo.services below.
@@ -51,11 +54,7 @@ variables:
     - name: rabbitmq:3-management
       alias: msg-broker
     # Keycloak
-    # `:latest` here is actually latest and not a cached version because we run
-    # our GitLab runners in Kubernetes, which defaults the imagePullPolicy to
-    # `Always` when the tag is `latest`.
-    # https://kubernetes.io/docs/concepts/containers/images/#imagepullpolicy-defaulting
-    - name: magentaaps/os2mo-keycloak:latest
+    - name: ${OS2MO_KEYCLOAK_IMAGE}
       alias: keycloak
       variables:
         KC_HOSTNAME: http://keycloak:8080/auth
