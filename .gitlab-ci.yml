@@ -201,6 +201,7 @@ Integration-test:
   parallel: 8
   variables:
     PYTEST_ADDOPTS: "-m 'integration_test' -p no:randomly --cov=oio_rest"  # TODO: enable randomness
+    OS2MO_KEYCLOAK_IMAGE: ${CI_REGISTRY_IMAGE}/keycloak:${CI_COMMIT_SHA}
   services:
     - !reference [.services:mo-backing, services]
   before_script:

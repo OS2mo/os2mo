@@ -13,6 +13,9 @@ variables:
   # The default config file for OS2mo-init is (re-)declared to allow integrations to
   # overwrite with their own classes and IT-systems.
   OS2MO_INIT_CONFIG: "/config/config.yml"
+  # Defaults to `:latest` for downstream repos; os2mo CI overrides it with the
+  # Keycloak image built for the commit.
+  OS2MO_KEYCLOAK_IMAGE: "magentaaps/os2mo-keycloak:latest"
 
 .variables:mo:
   # NOTE: These variables are duplicated to .integration-test:mo.services below.
@@ -51,17 +54,12 @@ variables:
     - name: rabbitmq:3-management
       alias: msg-broker
     # Keycloak
-    # `:latest` here is actually latest and not a cached version because we run
-    # our GitLab runners in Kubernetes, which defaults the imagePullPolicy to
-    # `Always` when the tag is `latest`.
-    # https://kubernetes.io/docs/concepts/containers/images/#imagepullpolicy-defaulting
-    - name: magentaaps/os2mo-keycloak:latest
+    - name: ${OS2MO_KEYCLOAK_IMAGE}
       alias: keycloak
       variables:
-        KC_HOSTNAME_URL: http://keycloak:8080/auth
-        KC_HOSTNAME_ADMIN_URL: http://keycloak:8080/auth
-        KEYCLOAK_ADMIN: admin
-        KEYCLOAK_ADMIN_PASSWORD: admin
+        KC_HOSTNAME: http://keycloak:8080/auth
+        KC_BOOTSTRAP_ADMIN_USERNAME: admin
+        KC_BOOTSTRAP_ADMIN_PASSWORD: admin
         KC_DB_URL_HOST: mox-db
         KC_DB_USERNAME: mox
         KC_DB_PASSWORD: mox
@@ -69,8 +67,8 @@ variables:
       # cannot (easily) run a separate postgres for keycloak. Override to use
       # file-based database instead, since in-memory one might not work
       # properly: https://github.com/keycloak/keycloak/issues/13252.
-      command: ["start", "-Dkeycloak.saml.deprecated.encryption=true", "--db=dev-file"]
-    - name: magentaaps/os2mo-keycloak-realm-builder:14  # please also update docker-compose
+      command: ["start", "--db=dev-file"]
+    - name: magentaaps/os2mo-keycloak-realm-builder:15  # please also update docker-compose
       variables:
         # Since GitLab CI doesn't support multiple services on the same port,
         # we cannot (easily) run a separate postgres for the realm builder's
@@ -137,7 +135,7 @@ variables:
           while ! sh run.sh; do
             sleep 1
           done
-    - name: magentaaps/os2mo-keycloak-integration-builder:14  # please also update docker-compose
+    - name: magentaaps/os2mo-keycloak-integration-builder:15  # please also update docker-compose
       variables:
         POSTGRES_CONNECTION_STRING: "postgres://mox:mox@mox-db/mox?sslmode=disable"
         POSTGRES_SCHEMA_NAME: terraform_remote_state_dipex_client
